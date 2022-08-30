@@ -1,0 +1,112 @@
+import Head from "next/head";
+import Image from "next/image";
+import styles from "../styles/Home.module.css";
+import React, { useRef, useState, useEffect } from "react";
+import Link from "next/link";
+import TagManager from "react-gtm-module";
+import NProgress from "nprogress";
+import { useRouter } from "next/router";
+
+export async function getServerSideProps(context) {
+  const JWTCookie = context.req.cookies.JWTCookie ?? null;
+
+  if (JWTCookie) {
+    return {
+      redirect: {
+        destination: "/app",
+        permanent: false,
+      },
+    };
+  }
+
+  return {
+    props: {}, // will be passed to the page component as props
+  };
+}
+
+export default function Home() {
+  useEffect(() => {
+    TagManager.initialize({ gtmId: "G-YDYLK99FDH" });
+  });
+  const router = useRouter();
+
+  const [userCredentials, setUserCredentials] = useState(() => ({
+    username: null,
+    password: null,
+  }));
+
+  const handleSubmit = async (event) => {
+    NProgress.start();
+    event.preventDefault();
+
+    const userLogin = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(userCredentials),
+    }).then((response) => response.json());
+
+    NProgress.done();
+    console.log(userLogin);
+    userLogin.error === false
+      ? router.push("/app/")
+      : console.log("login failed");
+  };
+
+  return (
+    <main>
+      <div className={styles.container}>
+        <Head>
+          <title>Login</title>
+          <meta name="description" content="Track Peloton Stats" />
+          <link rel="icon" href="/favicon.ico" />
+        </Head>
+
+        <h1>Login</h1>
+        <Link href="/">
+          <a>Home</a>
+        </Link>
+        <br></br>
+        <br></br>
+        <div>
+          <form onSubmit={handleSubmit}>
+            <label>Log into your Peloton Account</label>
+            <br></br>
+            <br></br>
+            <label htmlFor="username">e-mail address</label>
+            <br></br>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              onChange={(event) => {
+                setUserCredentials((state) => ({
+                  ...state,
+                  username: event.target.value,
+                }));
+              }}
+            ></input>
+            <br></br>
+            <label htmlFor="password">password</label>
+            <br></br>
+            <input
+              type="text"
+              id="password"
+              name="password"
+              autoComplete="off"
+              onChange={(event) => {
+                setUserCredentials((state) => ({
+                  ...state,
+                  password: event.target.value,
+                }));
+              }}
+            ></input>
+            <br></br>
+            <input type="submit" value="Submit"></input>
+          </form>
+        </div>
+      </div>
+    </main>
+  );
+}

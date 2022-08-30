@@ -250,7 +250,7 @@ export default function Home({
   allData: { userInfo, workoutList, session_id },
 }) {
   useEffect(() => {
-    TagManager.initialize({ gtmId: "G-YDYLK99FDH" });
+    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
 
   console.log("re-render");

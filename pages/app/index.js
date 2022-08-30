@@ -8,7 +8,7 @@ import { useRouter } from "next/router";
 
 export default function Home(props) {
   useEffect(() => {
-    TagManager.initialize({ gtmId: "G-YDYLK99FDH" });
+    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
   const router = useRouter();
 

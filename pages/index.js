@@ -6,7 +6,7 @@ import TagManager from "react-gtm-module";
 
 export default function Home(props) {
   useEffect(() => {
-    TagManager.initialize({ gtmId: "G-YDYLK99FDH" });
+    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
   return (
     <div className={styles.container}>

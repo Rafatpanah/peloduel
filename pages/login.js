@@ -26,7 +26,7 @@ export async function getServerSideProps(context) {
 
 export default function Home() {
   useEffect(() => {
-    TagManager.initialize({ gtmId: "G-YDYLK99FDH" });
+    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
   const router = useRouter();
 

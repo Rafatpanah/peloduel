@@ -17,42 +17,14 @@ export default function Home(props) {
       </Head>
 
       <main className={styles.main}>
-        <h1 className={styles.title}>Pelotrack</h1>
+        <h1 className={styles.title}>PeloDuel</h1>
+        <p className={styles.description2}>
+          friendly(ish) Peloton competitions with your community
+        </p>
         <br></br>
-        <ul>
-          <li>Generic (no login) Links</li>
-          <li>
-            <Link href="/archive/challenge_2">
-              <a>Challenge 1 (July-November)</a>
-            </Link>
-          </li>
-          <br></br>
-          <li>
-            <Link href="/archive/challenge_3">
-              <a>Challenge 2 (August-November)</a>
-            </Link>
-          </li>
-          <br></br>
-          <li>
-            <Link href="/archive/personal_stats">
-              <a>Individual Workout Details</a>
-            </Link>
-          </li>
-          <br></br>
-          <li>
-            <Link href="/archive/comparison_stats">
-              <a>Workout Comparison</a>
-            </Link>
-          </li>
-          <br></br>
-          <br></br>
-          <li>Login to get your data</li>
-          <li>
-            <Link href="/login">
-              <a>Login</a>
-            </Link>
-          </li>
-        </ul>
+        <Link href="/login">
+          <a>Login</a>
+        </Link>
       </main>
     </div>
   );

@@ -40,7 +40,7 @@ export default function Home(props) {
       </Head>
 
       <main className={styles.main}>
-        <h1 className={styles.title}>Pelotrack</h1>
+        <h1 className={styles.title}>PeloDuel</h1>
         <br></br>
         <br></br>
         <button

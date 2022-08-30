@@ -356,7 +356,7 @@ export default function Home({
   );
 
   const dateSummariesRef = useRef([]);
-  const userSummariesRef = useRef([]);
+  const userSummariesRef = useRef(" ");
 
   useEffect(() => {
     selectedUser.map((user, user_index) =>
@@ -685,8 +685,11 @@ export default function Home({
 
       <main className={styles.main}>
         <div>
-          <h1 className={styles.title}>Pelotrack</h1>
-          <p className={styles.description2}>This page is a work in progress</p>
+          <h1 className={styles.title}>PeloDuel</h1>
+          <p className={styles.description2}>
+            Compare your workouts with any friends that have taken the same
+            class!
+          </p>
 
           <br></br>
           <div className={styles.description2}>

@@ -527,7 +527,7 @@ export default function Home({
                                 x:
                                   data[0].workoutDetails
                                     .seconds_since_pedaling_start[index] / 60,
-                                y: value,
+                                y: value ?? 0,
                               },
                             ]);
                           },
@@ -646,8 +646,10 @@ export default function Home({
 
       <main className={styles.main}>
         <div>
-          <h1 className={styles.title}>Pelotrack</h1>
-          <p className={styles.description2}>This page is a work in progress</p>
+          <h1 className={styles.title}>PeloDuel</h1>
+          <p className={styles.description2}>
+            Compare a workout to a friend or to your previous workouts!
+          </p>
 
           <br></br>
           <div className={styles.description2}>

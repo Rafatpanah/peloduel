@@ -998,21 +998,19 @@ export default function Home({
       </Head>
 
       <main className={styles.main}>
-        <h1 className={styles.title}>Pelotrack</h1>
+        <h1 className={styles.title}>PeloDuel</h1>
 
         <p className={styles.description}>
           <i>
-            A custom built server-side rendering application to connect to
-            Peloton&#39;s undocumented API
+            The friends that you are following will automatically be added here.
+            You can remove any individual from the summary via the toggle below.
+            Set a competition date range and may the best competitor win!
           </i>
           <br></br>
           <Link href="/app">
             <a>Home</a>
           </Link>
           <br></br>
-          <br></br>
-          This application has one purpose:<br></br>
-          <b>To quantify how badly I am beating David.</b> <br></br> <br></br>
         </p>
         <div>
           <p className={styles.description3}>
@@ -1343,7 +1341,7 @@ export default function Home({
         <br></br>
         <br></br>
 
-        <div>
+        {/* <div>
           <button
             className={
               lineChartData.plot_key === 0
@@ -1590,7 +1588,7 @@ export default function Home({
               />
             </label>
           </div>
-        </div>
+        </div> */}
 
         <br></br>
         <br></br>

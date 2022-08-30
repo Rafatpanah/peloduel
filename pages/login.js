@@ -56,7 +56,7 @@ export default function Home() {
 
   return (
     <main>
-      <div className={styles.container}>
+      <div className={styles.main}>
         <Head>
           <title>Login</title>
           <meta name="description" content="Track Peloton Stats" />
@@ -64,6 +64,10 @@ export default function Home() {
         </Head>
 
         <h1>Login</h1>
+        <p className={styles.description2}>
+          Log in with your Peloton account, no need to create a new account!
+        </p>
+        <br></br>
         <Link href="/">
           <a>Home</a>
         </Link>
@@ -71,9 +75,6 @@ export default function Home() {
         <br></br>
         <div>
           <form onSubmit={handleSubmit}>
-            <label>Log into your Peloton Account</label>
-            <br></br>
-            <br></br>
             <label htmlFor="username">e-mail address</label>
             <br></br>
             <input
@@ -91,7 +92,7 @@ export default function Home() {
             <label htmlFor="password">password</label>
             <br></br>
             <input
-              type="text"
+              type="password"
               id="password"
               name="password"
               autoComplete="off"

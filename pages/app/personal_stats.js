@@ -268,7 +268,7 @@ export default function Home({
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
 
-  console.log("re-render");
+  // console.log("re-render");
   // console.log(
   //   "workoutList",
   //   workoutList,
@@ -277,7 +277,7 @@ export default function Home({
   //   "workoutListComb",
   //   workoutListComb
   // );
-  console.log("workoutListComb", workoutListComb);
+  // console.log("workoutListComb", workoutListComb);
 
   const plotMetrics = [
     {
@@ -335,7 +335,7 @@ export default function Home({
       workout_index: null,
     },
   ]);
-  console.log("workoutToDisplay", workoutToDisplay);
+  // console.log("workoutToDisplay", workoutToDisplay);
   const [selectedUser, setSelectedUser] = useState(() => [
     {
       user_index: 0,
@@ -415,20 +415,20 @@ export default function Home({
     );
     dateSummariesRef.current = selectedUser.map((user, user_index) => null);
     // userSummariesRef.current = selectedUser.map((user, user_index) => null);
-    console.log("totalSummariesRef.current", totalSummariesRef.current);
+    // console.log("totalSummariesRef.current", totalSummariesRef.current);
 
-    console.log("run event fitnessDiscipline", lineChartDataRef.current);
+    // console.log("run event fitnessDiscipline", lineChartDataRef.current);
 
     setSelectedFitnessDiscipline(() => event.target.value);
   };
 
   const handleWorkoutToggle = ({ workoutSelected, userNumber }) => {
-    console.log(
-      "handleWorkoutToggle",
-      workoutSelected,
-      userNumber,
-      selectedUser[userNumber].user_index
-    );
+    // console.log(
+    //   "handleWorkoutToggle",
+    //   workoutSelected,
+    //   userNumber,
+    //   selectedUser[userNumber].user_index
+    // );
     if (selectedUser[userNumber].user_index === null) {
       return;
     }
@@ -448,7 +448,7 @@ export default function Home({
     );
 
     if (workoutListFiltered.length === 0) {
-      console.log("exit", workoutListFiltered.length);
+      // console.log("exit", workoutListFiltered.length);
       totalSummariesRef.current = null;
       totalSummariesRef.current = totalMetrics[
         selectedFitnessDiscipline
@@ -473,18 +473,18 @@ export default function Home({
     // start progress bar
     NProgress.start();
 
-    console.log(
-      "selectedUser",
-      selectedUser,
-      "userNumber",
-      userNumber,
-      "workoutSelected",
-      workoutSelected,
-      "selectedFitnessDiscipline",
-      selectedFitnessDiscipline,
-      "workoutListFiltered",
-      workoutListFiltered
-    );
+    // console.log(
+    //   "selectedUser",
+    //   selectedUser,
+    //   "userNumber",
+    //   userNumber,
+    //   "workoutSelected",
+    //   workoutSelected,
+    //   "selectedFitnessDiscipline",
+    //   selectedFitnessDiscipline,
+    //   "workoutListFiltered",
+    //   workoutListFiltered
+    // );
 
     const workoutRequest =
       workoutListFiltered[workoutSelected].followingWorkouts.count > 0
@@ -509,7 +509,7 @@ export default function Home({
               session_id: session_id,
             },
           ];
-    console.log("workoutRequest", workoutRequest);
+    // console.log("workoutRequest", workoutRequest);
 
     fetch("/api/workoutDetailsByID", {
       method: "POST",
@@ -518,31 +518,14 @@ export default function Home({
     })
       .then((response) => response.json())
       .then((data) => {
-        console.log("data: ", data);
+        // console.log("data: ", data);
         // data is an array of users
-
-        const newData = data.map((user, user_index) =>
-          user.workoutDetails.metrics?.map((currMetric) =>
-            currMetric.values.reduce((summary, value, index) => {
-              return (summary = [
-                ...summary,
-                {
-                  x:
-                    data[user_index].workoutDetails
-                      .seconds_since_pedaling_start[index] / 60,
-                  y: value,
-                },
-              ]);
-            }, [])
-          )
-        );
-        console.log("newData: ", newData);
 
         const allUserMetricSummary = plotMetrics[
           selectedFitnessDiscipline
         ].metrics.reduce((allMetricSummary, metric, metric_index) => {
           // for each possible metric title
-          console.log("Searching: " + metric);
+          // console.log("Searching: " + metric);
           allMetricSummary = [
             ...allMetricSummary,
             {
@@ -581,7 +564,7 @@ export default function Home({
           return allMetricSummary;
         }, []);
 
-        console.log("allUserMetricSummary", allUserMetricSummary);
+        // console.log("allUserMetricSummary", allUserMetricSummary);
 
         // totalSummariesRef.current = totalMetrics[
         //   selectedFitnessDiscipline
@@ -596,7 +579,7 @@ export default function Home({
           selectedFitnessDiscipline
         ].metrics.reduce((allMetricSummary, metric, metric_index) => {
           // for each possible metric title
-          console.log("Searching: " + metric);
+          // console.log("Searching: " + metric);
           allMetricSummary = [
             ...allMetricSummary,
             {
@@ -634,7 +617,7 @@ export default function Home({
           )
         );
 
-        console.log("lineChartDataRef: ", lineChartDataRef.current);
+        // console.log("lineChartDataRef: ", lineChartDataRef.current);
 
         totalSummariesRef.current = totalMetrics[
           selectedFitnessDiscipline
@@ -647,7 +630,7 @@ export default function Home({
           ),
         }));
 
-        console.log("totalSummariesRef.current", totalSummariesRef.current);
+        // console.log("totalSummariesRef.current", totalSummariesRef.current);
 
         dateSummariesRef.current = data.map((singleWorkout) =>
           singleWorkout.workoutInfo.created_at
@@ -678,7 +661,7 @@ export default function Home({
   return (
     <div className={styles.container}>
       <Head>
-        <title>Comparison</title>
+        <title>Individual Stats</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>

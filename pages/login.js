@@ -48,7 +48,7 @@ export default function Home() {
     }).then((response) => response.json());
 
     NProgress.done();
-    console.log(userLogin);
+    // console.log(userLogin);
     userLogin.error === false
       ? router.push("/app/")
       : console.log("login failed");
@@ -64,14 +64,21 @@ export default function Home() {
         </Head>
 
         <h1>Login</h1>
-        <p className={styles.description2}>
-          Log in with your Peloton account, no need to create a new account!
+        <p className={styles.description2}>Log in with your Peloton account.</p>
+        <p className={styles.description3}>
+          <i>
+            Peloton does not currently offer a way to authenticate via OAuth.
+            <br></br>The unofficial API authenticates with the Peloton user
+            credentials.
+            <br></br>
+            No email addresses or passwords are stored, only used to
+            authenticate with the API.
+          </i>
         </p>
         <br></br>
         <Link href="/">
           <a>Home</a>
         </Link>
-        <br></br>
         <br></br>
         <div>
           <form onSubmit={handleSubmit}>

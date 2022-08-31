@@ -30,12 +30,15 @@ export default function Home() {
   });
   const router = useRouter();
 
+  const [loginFailed, setLoginFailed] = useState(() => false);
+
   const [userCredentials, setUserCredentials] = useState(() => ({
     username: null,
     password: null,
   }));
 
   const handleSubmit = async (event) => {
+    setLoginFailed(false);
     NProgress.start();
     event.preventDefault();
 
@@ -49,9 +52,7 @@ export default function Home() {
 
     NProgress.done();
     // console.log(userLogin);
-    userLogin.error === false
-      ? router.push("/app/")
-      : console.log("login failed");
+    userLogin.error === false ? router.push("/app/") : setLoginFailed(true);
   };
 
   return (
@@ -80,6 +81,7 @@ export default function Home() {
           <a>Home</a>
         </Link>
         <br></br>
+        <div>{loginFailed ? <h2>Login Failed!</h2> : null}</div>
         <div>
           <form onSubmit={handleSubmit}>
             <label htmlFor="username">e-mail address</label>

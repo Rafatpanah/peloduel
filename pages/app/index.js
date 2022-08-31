@@ -65,7 +65,7 @@ export default function Home(props) {
           <br></br>
           <li>
             <Link href="/app/comparison_stats">
-              <a>Workout Comparison</a>
+              <a>Workout Comparison Between Users</a>
             </Link>
           </li>
           <br></br>

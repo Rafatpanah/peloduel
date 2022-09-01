@@ -73,6 +73,10 @@
   text-align: center;
 }
 
+.emailLinks {
+  font-size: 12px;
+}
+
 .code {
   background: #fafafa;
   border-radius: 5px;

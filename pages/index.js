@@ -4,6 +4,7 @@ import Image from "next/image";
 import styles from "../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
 import TagManager from "react-gtm-module";
+import { style } from "d3";
 
 export default function Home(props) {
   useEffect(() => {
@@ -35,9 +36,29 @@ export default function Home(props) {
           <li>Compare your workout to friends that did the same workout</li>
           <li>Compare any two workouts between friends</li>
           <li>Compare any workout to a past workout</li>
+          <li>
+            Send feedback to PeloDuel@gmail.com
+            {/* {" "}<a href="mailto: PeloDuel@gmail.com">PeloDuel@gmail.com</a> */}
+          </li>
         </ul>
         <br></br>
-        <p>Example of comparing your workout data:</p>
+        <br></br>
+        <p>
+          <b>Example challenge summary:</b>
+        </p>
+        <Image
+          src={"/img/challenge_summary.png"}
+          alt={"challenge_summary"}
+          width={1174 * 0.5}
+          height={1105 * 0.5}
+        />
+        <br></br>
+        <br></br>
+        <br></br>
+
+        <p>
+          <b>Example of comparing your workout data:</b>
+        </p>
         <Image
           src={"/img/comparison_example_crop.png"}
           alt={"comparison_example"}

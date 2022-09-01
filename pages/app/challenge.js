@@ -925,15 +925,18 @@ export default function Home({
 
   // d3 bar chart
   const barChartYMax = Math.max(
-    ...reportByTotal.map(
-      (user) =>
-        user[totalScaleFactor.plot_key][
-          summaryCategories[barChartData.plot_key]
-        ]
+    ...reportByTotal.map((user, user_index) =>
+      usersToDisplayRef.current.find(
+        (usersToDisplay) => usersToDisplay === user_index
+      )
+        ? user[totalScaleFactor.plot_key][
+            summaryCategories[barChartData.plot_key]
+          ]
+        : 0
     )
   );
 
-  const marginBar = { top: 20, right: 15, bottom: 20, left: 45 };
+  const marginBar = { top: 20, right: 15, bottom: 40, left: 45 };
   const widthBar = 350 - marginBar.left - marginBar.right;
   const heightBar = 250 - marginBar.top - marginBar.bottom;
   let xScaleBar = d3
@@ -952,7 +955,12 @@ export default function Home({
   useEffect(() => {
     if (xAxisBarRef.current) {
       let xAxisBar = d3.axisBottom().scale(xScaleBar);
-      d3.select(xAxisBarRef.current).call(xAxisBar);
+      d3.select(xAxisBarRef.current)
+        .call(xAxisBar)
+        .selectAll("text")
+        .attr("transform", "translate(0,5)rotate(-10)")
+        .style("text-anchor", "middle")
+        .style("font-size", 7);
     }
 
     if (yAxisBarRef.current) {
@@ -1210,7 +1218,7 @@ export default function Home({
               <g
                 ref={xAxisBarRef}
                 transform={`translate(${marginBar.left}, ${
-                  heightBar + marginBar.bottom
+                  heightBar + marginBar.top
                 })`}
               />
               <g

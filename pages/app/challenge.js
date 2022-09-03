@@ -508,12 +508,99 @@ export default function Home({
     )
   );
 
-  const handleUserToggle = ({ event, username }) => {
+  const handleUserGroupToggle = ({ status }) => {
+    // update users to plot
+    usersToDisplayRef.current = status
+      ? userInfo.map((user, user_index) => user_index)
+      : [];
+
+    // update plot data
+    dataRef.current = usersToDisplayRef.current.map((user_index) => ({
+      username: userInfo[user_index].username,
+      allWorkoutDetails: summaries[user_index].allWorkoutDetails.map(
+        ({ created_at }, workout_index) => ({
+          created_at: new Date(created_at * 1000),
+          data: [
+            {
+              display_name: "Duration",
+              value: totalMinutesRef.current[user_index][workout_index],
+            },
+            {
+              display_name: "Total Output",
+              value: totalOutputRef.current[user_index][workout_index],
+            },
+          ],
+        })
+      ),
+    }));
+
+    reportByDeltaRef.current = usersToDisplayRef.current.reduce(
+      (total, user_index) => {
+        reportByTotal[user_index].map((scaleFactor, scale_factor_index) => {
+          summaryCategories.map((category) => {
+            if (
+              reportByTotal[user_index][scale_factor_index][category] >
+              total[scale_factor_index][category].value
+            ) {
+              total[scale_factor_index][category].delta =
+                reportByTotal[user_index][scale_factor_index][category] -
+                total[scale_factor_index][category].value;
+              total[scale_factor_index][category].value =
+                reportByTotal[user_index][scale_factor_index][category];
+              total[scale_factor_index][category].leader =
+                userInfo[user_index].username;
+            } else if (
+              total[scale_factor_index][category].value -
+                reportByTotal[user_index][scale_factor_index][category] <
+              total[scale_factor_index][category].delta
+            ) {
+              total[scale_factor_index][category].delta =
+                total[scale_factor_index][category].value -
+                reportByTotal[user_index][scale_factor_index][category];
+            }
+          });
+        });
+        return total;
+      },
+      reportByTotal[0].map((scaleFactor) =>
+        summaryCategories.reduce(
+          (obj, category) =>
+            (obj = {
+              ...obj,
+              [category]: {
+                value: 0,
+                delta: 0,
+                leader: null,
+              },
+            }),
+          {}
+        )
+      )
+    );
+
+    // update state
+    setDisplayUserToggle(() =>
+      userInfo.reduce(
+        (summary, user, user_index) =>
+          (summary = {
+            ...summary,
+            [user.username]: {
+              user_index,
+              status: status,
+              username: user.username,
+            },
+          }),
+        {}
+      )
+    );
+  };
+
+  const handleUserToggle = ({ status, username }) => {
     // update users to plot
     usersToDisplayRef.current = userInfo.reduce((filteredUsers, user) => {
       return (filteredUsers =
         user.username === username
-          ? event.target.checked
+          ? status
             ? [...filteredUsers, displayUserToggle[user.username].user_index]
             : filteredUsers
           : displayUserToggle[user.username].status
@@ -587,7 +674,7 @@ export default function Home({
     // update state
     setDisplayUserToggle((state) => ({
       ...state,
-      [username]: { ...state[username], status: event.target.checked },
+      [username]: { ...state[username], status },
     }));
   };
   // console.log(usersToDisplayRef.current);
@@ -601,9 +688,6 @@ export default function Home({
   }));
   const [activityListData, setActivityListData] = useState(() => ({
     plot_key: 0,
-  }));
-  const [deltaTable, setDeltaTable] = useState(() => ({
-    plot_key: 1,
   }));
   const [summaryCategoriesTable, setSummaryCategoriesTable] = useState(() => ({
     plot_key: 1,
@@ -1065,6 +1149,29 @@ export default function Home({
         <div className={styles.box}>
           <label className={styles.description2}>Select Users to Display</label>
           <form>
+            <div>
+              <input
+                className={styles.toggleButton}
+                type="button"
+                value="Unselect All"
+                onClick={(event) =>
+                  handleUserGroupToggle({
+                    status: false,
+                  })
+                }
+              ></input>
+              &nbsp;&nbsp;
+              <input
+                className={styles.toggleButton}
+                type="button"
+                value="Select All"
+                onClick={(event) =>
+                  handleUserGroupToggle({
+                    status: true,
+                  })
+                }
+              ></input>
+            </div>
             {userInfo.map((user, user_index) => (
               <div key={user.username}>
                 <label className={styles.checkbox}>
@@ -1073,7 +1180,10 @@ export default function Home({
                     type="checkbox"
                     checked={displayUserToggle[user.username].status}
                     onChange={(event) =>
-                      handleUserToggle({ event, username: user.username })
+                      handleUserToggle({
+                        status: event.target.checked,
+                        username: user.username,
+                      })
                     }
                   ></input>
                   {user.username}&nbsp;&nbsp;&nbsp;&nbsp;

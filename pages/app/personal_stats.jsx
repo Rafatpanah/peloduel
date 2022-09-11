@@ -7,7 +7,7 @@ import Link from "next/link";
 import TagManager from "react-gtm-module";
 import LineGraph from "../../components/line_graph";
 import NProgress from "nprogress";
-import { decode } from "jsonwebtoken";
+import { stringToColor, verify } from "../../components/util";
 
 export async function getServerSideProps(context) {
   /*----- Set Date Range of Interest -----*/
@@ -22,7 +22,29 @@ export async function getServerSideProps(context) {
 
   /*----- Authenticate -----*/
 
-  const { session_id, user_id } = decode(context.req.cookies.JWTCookie);
+  const JWTsecret = process.env.SECRET;
+
+  try {
+    var { session_id, user_id } = await verify({
+      token: context.req.cookies.JWTCookie,
+      secret: JWTsecret,
+    });
+  } catch (err) {
+    console.log("not verified");
+    context.res.setHeader(
+      "Set-Cookie",
+      `JWTCookie=0; httpOnly=true; secure=${
+        process.env.NODE_ENV !== "development"
+      }; sameSite=strict; expires=${new Date(0)}; max-age=-1; path=/`
+    );
+
+    return {
+      redirect: {
+        permanent: false,
+        destination: "/login",
+      },
+    };
+  }
 
   /*----- Get Activity Calendar -----*/
 
@@ -197,15 +219,22 @@ export async function getServerSideProps(context) {
 
   // console.log(following.data);
 
-  const userInfo = await Promise.all([
-    ...following.data.map((e) => getUserData({ id: e.id })),
-    getUserData({ id: user_id }),
+  const userInfo = await Promise.all([getUserData({ id: user_id })]);
+
+  const workoutList = await Promise.all([getWorkoutList({ id: user_id })]);
+
+  const recentFollowingWorkouts = await Promise.all([
+    ...workoutList[0].map((singleWorkout) =>
+      getRecentFollowingWorkouts(singleWorkout.ride.id)
+    ),
   ]);
 
-  const workoutList = await Promise.all([
-    ...following.data.map((e) => getWorkoutList({ id: e.id })),
-    getWorkoutList({ id: user_id }),
-  ]);
+  const workoutListComb = workoutList.map((user) =>
+    user.map((singleWorkout, index) => ({
+      workout: singleWorkout,
+      followingWorkouts: recentFollowingWorkouts[index],
+    }))
+  );
 
   // console.log(userInfo);
 
@@ -214,9 +243,11 @@ export async function getServerSideProps(context) {
   // ]);
 
   const allData = {
-    userInfo,
-    workoutList,
     session_id,
+    workoutListComb,
+    // userInfo,
+    // workoutList,
+    // recentFollowingWorkouts,
   };
   return {
     props: {
@@ -225,35 +256,29 @@ export async function getServerSideProps(context) {
   };
 }
 
-function capitalizeFirstLetter(string) {
-  return string[0].toUpperCase() + string.slice(1);
-}
-
-function stringToColor(string) {
-  const userHash = parseInt(
-    crypto.createHash("sha1").update(string).digest("hex").slice(0, 11),
-    16
-  ).toString();
-  const s = 255;
-  return (
-    "rgb(" +
-    (userHash.slice(0, 3) % s) +
-    "," +
-    (userHash.slice(4, 7) % s) +
-    "," +
-    (userHash.slice(8, 11) % s) +
-    ")"
-  );
-}
-
 export default function Home({
-  allData: { userInfo, workoutList, session_id },
+  allData: {
+    session_id,
+    workoutListComb,
+    // userInfo,
+    // workoutList,
+    // recentFollowingWorkouts,
+  },
 }) {
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
 
   // console.log("re-render");
+  // console.log(
+  //   "workoutList",
+  //   workoutList,
+  //   "recentFollowingWorkouts",
+  //   recentFollowingWorkouts,
+  //   "workoutListComb",
+  //   workoutListComb
+  // );
+  // console.log("workoutListComb", workoutListComb);
 
   const plotMetrics = [
     {
@@ -310,17 +335,11 @@ export default function Home({
     {
       workout_index: null,
     },
-    {
-      workout_index: null,
-    },
   ]);
   // console.log("workoutToDisplay", workoutToDisplay);
   const [selectedUser, setSelectedUser] = useState(() => [
     {
-      user_index: null,
-    },
-    {
-      user_index: null,
+      user_index: 0,
     },
   ]);
   const [selectedFitnessDiscipline, setSelectedFitnessDiscipline] = useState(
@@ -338,6 +357,7 @@ export default function Home({
   );
 
   const dateSummariesRef = useRef([]);
+  const userSummariesRef = useRef(" ");
 
   useEffect(() => {
     selectedUser.map((user, user_index) =>
@@ -346,47 +366,34 @@ export default function Home({
         userNumber: user_index,
       })
     );
-  }, [selectedUser]);
+  }, [selectedUser, selectedFitnessDiscipline]);
 
-  const handleUserSelect = ({ event, userNumber }) => {
-    // reset lineChartDataRef
-    lineChartDataRef.current = plotMetrics[
-      selectedFitnessDiscipline
-    ].metrics.map((metric) => [
-      ...selectedUser.map((user) => [
-        { x: 0, y: 0 },
-        { x: 0, y: 0 },
-      ]),
-    ]);
+  const [workoutListFiltered, setWorkoutListFiltered] = useState(() =>
+    workoutListComb[selectedUser[0].user_index].filter(
+      (singleWorkout) =>
+        singleWorkout.workout.fitness_discipline ===
+        plotMetrics[selectedFitnessDiscipline].fitness_discipline
+    )
+  );
 
-    // reset total summaries when changing users
-    totalSummariesRef.current = totalMetrics[
-      selectedFitnessDiscipline
-    ].metrics.map((metric, metric_index) => ({
-      display_name: metric,
-      userValues: selectedUser.map((user, user_index) =>
-        userNumber === user_index
-          ? null
-          : totalSummariesRef.current[metric_index].userValues[user_index]
-      ),
-    }));
-
-    dateSummariesRef.current = selectedUser.map((user, user_index) =>
-      userNumber === user_index ? null : dateSummariesRef.current[user_index]
+  useEffect(() => {
+    setWorkoutListFiltered(() =>
+      workoutListComb[selectedUser[0].user_index].filter(
+        (singleWorkout) =>
+          singleWorkout.workout.fitness_discipline ===
+          plotMetrics[selectedFitnessDiscipline].fitness_discipline
+      )
     );
+  }, [selectedUser, selectedFitnessDiscipline]);
 
-    setSelectedUser((state) => [
-      ...state.map((user, user_index) =>
-        user_index === userNumber ? { user_index: parseInt(event) } : user
-      ),
-    ]);
-    setWorkoutToDisplay((state) => [
-      ...state.map((user, user_index) =>
-        user_index === userNumber ? { workout_index: 0 } : user
-      ),
-    ]);
-    // console.log(selectedUser, workoutToDisplay);
-  };
+  useEffect(
+    () =>
+      handleWorkoutToggle({
+        workoutSelected: 0,
+        userNumber: 0,
+      }),
+    [workoutListFiltered]
+  );
 
   const handleFitnessDisciplineSelect = ({ event }) => {
     lineChartDataRef.current = plotMetrics[event.target.value].metrics.map(
@@ -398,6 +405,9 @@ export default function Home({
       ]
     );
 
+    totalSummariesRef.current = null;
+    dateSummariesRef.current = null;
+    userSummariesRef.current = " ";
     totalSummariesRef.current = totalMetrics[event.target.value].metrics.map(
       (metric) => ({
         display_name: metric,
@@ -405,15 +415,10 @@ export default function Home({
       })
     );
     dateSummariesRef.current = selectedUser.map((user, user_index) => null);
+    // userSummariesRef.current = selectedUser.map((user, user_index) => null);
     // console.log("totalSummariesRef.current", totalSummariesRef.current);
 
     // console.log("run event fitnessDiscipline", lineChartDataRef.current);
-
-    setSelectedUser(() =>
-      selectedUser.map((user, user_index) => ({
-        user_index: null,
-      }))
-    );
 
     setSelectedFitnessDiscipline(() => event.target.value);
   };
@@ -428,15 +433,6 @@ export default function Home({
     if (selectedUser[userNumber].user_index === null) {
       return;
     }
-    if (
-      workoutList[selectedUser[userNumber].user_index].filter(
-        (singleWorkout) =>
-          singleWorkout.fitness_discipline ===
-          plotMetrics[selectedFitnessDiscipline].fitness_discipline
-      ).length === 0
-    ) {
-      return;
-    }
 
     // totalSummariesRef.current = [
     //   summaries.allWorkoutDetails[workoutSelected].summaries,
@@ -445,6 +441,35 @@ export default function Home({
     // dateSummariesRef.current = [
     //   summaries.allWorkoutDetails[workoutSelected].created_at,
     // ];
+
+    workoutListFiltered = workoutListComb[selectedUser[0].user_index].filter(
+      (singleWorkout) =>
+        singleWorkout.workout.fitness_discipline ===
+        plotMetrics[selectedFitnessDiscipline].fitness_discipline
+    );
+
+    if (workoutListFiltered.length === 0) {
+      // console.log("exit", workoutListFiltered.length);
+      totalSummariesRef.current = null;
+      totalSummariesRef.current = totalMetrics[
+        selectedFitnessDiscipline
+      ].metrics.map((metric) => ({
+        display_name: metric,
+        userValues: selectedUser.map((user) => null),
+      }));
+      lineChartDataRef.current = null;
+      lineChartDataRef.current = plotMetrics[
+        selectedFitnessDiscipline
+      ].metrics.map((metric) => [
+        ...selectedUser.map((user) => [
+          { x: 0, y: 0 },
+          { x: 0, y: 0 },
+        ]),
+      ]);
+      dateSummariesRef.current = selectedUser.map((user, user_index) => null);
+      userSummariesRef.current = selectedUser.map((user, user_index) => " ");
+      return;
+    }
 
     // start progress bar
     NProgress.start();
@@ -457,25 +482,34 @@ export default function Home({
     //   "workoutSelected",
     //   workoutSelected,
     //   "selectedFitnessDiscipline",
-    //   selectedFitnessDiscipline
+    //   selectedFitnessDiscipline,
+    //   "workoutListFiltered",
+    //   workoutListFiltered
     // );
 
-    const workoutRequest = [
-      {
-        workoutID: workoutList[selectedUser[userNumber].user_index].filter(
-          (singleWorkout) =>
-            singleWorkout.fitness_discipline ===
-            plotMetrics[selectedFitnessDiscipline].fitness_discipline
-        )[workoutSelected].id,
-        userID: workoutList[selectedUser[userNumber].user_index].filter(
-          (singleWorkout) =>
-            singleWorkout.fitness_discipline ===
-            plotMetrics[selectedFitnessDiscipline].fitness_discipline
-        )[workoutSelected].user_id,
-        session_id: session_id,
-      },
-    ];
-
+    const workoutRequest =
+      workoutListFiltered[workoutSelected].followingWorkouts.count > 0
+        ? [
+            {
+              workoutID: workoutListFiltered[workoutSelected].workout.id,
+              userID: workoutListFiltered[workoutSelected].workout.user_id,
+              session_id: session_id,
+            },
+            ...workoutListFiltered[workoutSelected].followingWorkouts.data.map(
+              (followingWorkout) => ({
+                workoutID: followingWorkout.id,
+                userID: followingWorkout.user_id,
+                session_id: session_id,
+              })
+            ),
+          ]
+        : [
+            {
+              workoutID: workoutListFiltered[workoutSelected].workout.id,
+              userID: workoutListFiltered[workoutSelected].workout.user_id,
+              session_id: session_id,
+            },
+          ];
     // console.log("workoutRequest", workoutRequest);
 
     fetch("/api/workoutDetailsByID", {
@@ -497,31 +531,35 @@ export default function Home({
             ...allMetricSummary,
             {
               display_name: metric,
-              values: data[0].workoutDetails.metrics?.reduce(
-                (singleMetricSummary, currMetric) => {
-                  currMetric.display_name === metric
-                    ? (singleMetricSummary = [
-                        ...singleMetricSummary,
-                        currMetric.values.reduce(
-                          (singleMetricSummaryFound, value, index) => {
-                            return (singleMetricSummaryFound = [
-                              ...singleMetricSummaryFound,
-                              {
-                                x:
-                                  data[0].workoutDetails
-                                    .seconds_since_pedaling_start[index] / 60,
-                                y: value ?? 0,
+              values: data.map(
+                (user) =>
+                  user.workoutDetails.metrics?.reduce(
+                    (singleMetricSummary, currMetric) => {
+                      currMetric.display_name === metric
+                        ? (singleMetricSummary = [
+                            ...singleMetricSummary,
+                            currMetric.values.reduce(
+                              (singleMetricSummaryFound, value, index) => {
+                                return (singleMetricSummaryFound = [
+                                  ...singleMetricSummaryFound,
+                                  {
+                                    x:
+                                      user.workoutDetails
+                                        .seconds_since_pedaling_start[index] /
+                                      60,
+                                    y: value ?? 0,
+                                  },
+                                ]);
                               },
-                            ]);
-                          },
-                          []
-                        ),
-                      ])
-                    : null;
-                  return singleMetricSummary;
-                },
-                []
-              )[0],
+                              []
+                            ),
+                          ])
+                        : null;
+                      return singleMetricSummary;
+                    },
+                    []
+                  )[0]
+              ),
             },
           ];
           return allMetricSummary;
@@ -547,18 +585,21 @@ export default function Home({
             ...allMetricSummary,
             {
               display_name: metric,
-              values: data[0].workoutDetails.summaries?.reduce(
-                (singleMetricSummary, currMetric) => {
-                  currMetric.display_name === metric
-                    ? (singleMetricSummary = [
-                        ...singleMetricSummary,
-                        currMetric,
-                      ])
-                    : null;
-                  return singleMetricSummary;
-                },
-                []
-              )[0],
+              values: data.map(
+                (user) =>
+                  user.workoutDetails.summaries?.reduce(
+                    (singleMetricSummary, currMetric) => {
+                      currMetric.display_name === metric
+                        ? (singleMetricSummary = [
+                            ...singleMetricSummary,
+                            currMetric,
+                          ])
+                        : null;
+                      return singleMetricSummary;
+                    },
+                    []
+                  )[0]
+              ),
             },
           ];
           return allMetricSummary;
@@ -567,15 +608,13 @@ export default function Home({
         lineChartDataRef.current = plotMetrics[
           selectedFitnessDiscipline
         ].metrics.map((metric, metric_index) =>
-          selectedUser.map((user, user_index) =>
-            userNumber === user_index
-              ? allUserMetricSummary[metric_index].values
-                ? allUserMetricSummary[metric_index].values
-                : [
-                    { x: 0, y: 0 },
-                    { x: 0, y: 0 },
-                  ]
-              : lineChartDataRef.current[metric_index][user_index]
+          data.map((user, user_index) =>
+            allUserMetricSummary[metric_index].values[user_index]
+              ? allUserMetricSummary[metric_index].values[user_index]
+              : [
+                  { x: 0, y: 0 },
+                  { x: 0, y: 0 },
+                ]
           )
         );
 
@@ -585,23 +624,23 @@ export default function Home({
           selectedFitnessDiscipline
         ].metrics.map((metric, metric_index) => ({
           display_name: metric,
-          userValues: selectedUser.map((user, user_index) =>
-            userNumber === user_index
-              ? allUserTotalSummary[metric_index].values
-                ? allUserTotalSummary[metric_index].values
-                : []
-              : totalSummariesRef.current[metric_index].userValues[user_index]
+          userValues: data.map((user, user_index) =>
+            allUserTotalSummary[metric_index].values[user_index]
+              ? allUserTotalSummary[metric_index].values[user_index]
+              : null
           ),
         }));
 
         // console.log("totalSummariesRef.current", totalSummariesRef.current);
 
-        dateSummariesRef.current = selectedUser.map((user, user_index) =>
-          userNumber === user_index
-            ? data[0].workoutInfo.created_at
-              ? data[0].workoutInfo.created_at
-              : null
-            : dateSummariesRef.current[user_index]
+        dateSummariesRef.current = data.map((singleWorkout) =>
+          singleWorkout.workoutInfo.created_at
+            ? singleWorkout.workoutInfo.created_at
+            : null
+        );
+
+        userSummariesRef.current = data.map((singleWorkout) =>
+          singleWorkout.user.username ? singleWorkout.user.username : null
         );
 
         // end progress bar
@@ -618,11 +657,12 @@ export default function Home({
   };
 
   // console.log("totalSummariesRef.current: ", totalSummariesRef.current);
+  // console.log("workoutListFiltered", workoutListFiltered);
 
   return (
     <div className={styles.container}>
       <Head>
-        <title>Comparison</title>
+        <title>Individual Stats</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
@@ -631,7 +671,8 @@ export default function Home({
         <div>
           <h1 className={styles.title}>PeloDuel</h1>
           <p className={styles.description2}>
-            Compare a workout to a friend or to your previous workouts!
+            Compare your workouts with any friends that have taken the same
+            class!
           </p>
 
           <br></br>
@@ -661,49 +702,10 @@ export default function Home({
             </option>
           ))}
         </select>
-        <br></br>
-
-        <label>User 1</label>
-        <select
-          className={styles.dropDown}
-          name="user1"
-          onChange={(event) => {
-            handleUserSelect({ event: event.target.value, userNumber: 0 });
-          }}
-          value={selectedUser[0].user_index ?? ""}
-        >
-          <option value="" disabled={true}>
-            Select User 1
-          </option>
-          {userInfo.map((user, index) => (
-            <option key={index} value={index}>
-              {user.username}
-            </option>
-          ))}
-        </select>
-        <br></br>
-        <label>User 2</label>
-        <select
-          className={styles.dropDown}
-          name="user2"
-          onChange={(event) => {
-            handleUserSelect({ event: event.target.value, userNumber: 1 });
-          }}
-          value={selectedUser[1].user_index ?? ""}
-        >
-          <option value="" disabled={true}>
-            Select User 2
-          </option>
-          {userInfo.map((user, index) => (
-            <option key={index} value={index}>
-              {user.username}
-            </option>
-          ))}
-        </select>
 
         <br></br>
 
-        <label>Workout 1</label>
+        <label>Select Workout</label>
         <select
           className={styles.dropDown}
           name="workout1"
@@ -717,71 +719,57 @@ export default function Home({
         >
           {selectedUser[0].user_index == null
             ? null
-            : workoutList[selectedUser[0].user_index]
-                .filter(
-                  (singleWorkout) =>
-                    singleWorkout.fitness_discipline ===
-                    plotMetrics[selectedFitnessDiscipline].fitness_discipline
-                )
-                .map((singleWorkout, index) => (
-                  <option key={index} value={index}>
-                    {new Date(singleWorkout.created_at * 1000).toLocaleString(
-                      "en-US",
-                      {
+            : workoutListFiltered.map((singleWorkout, index) => (
+                <option key={index} value={index}>
+                  {workoutListFiltered[index].followingWorkouts.count > 0
+                    ? workoutListFiltered[index].followingWorkouts.count > 1
+                      ? new Date(
+                          singleWorkout.workout.created_at * 1000
+                        ).toLocaleString("en-US", {
+                          // dateStyle: "short",
+                          // timeStyle: "short",
+                          // hourCycle: "h24",
+                          month: "numeric",
+                          day: "numeric",
+                          timeZone: "America/New_York",
+                        }) +
+                        " | " +
+                        singleWorkout.workout.ride.title +
+                        " | " +
+                        workoutListFiltered[index].followingWorkouts.count +
+                        " friends did this workout"
+                      : new Date(
+                          singleWorkout.workout.created_at * 1000
+                        ).toLocaleString("en-US", {
+                          // dateStyle: "short",
+                          // timeStyle: "short",
+                          // hourCycle: "h24",
+                          month: "numeric",
+                          day: "numeric",
+                          timeZone: "America/New_York",
+                        }) +
+                        " | " +
+                        singleWorkout.workout.ride.title +
+                        " | " +
+                        workoutListFiltered[index].followingWorkouts.count +
+                        " friend did this workout"
+                    : new Date(
+                        singleWorkout.workout.created_at * 1000
+                      ).toLocaleString("en-US", {
                         // dateStyle: "short",
                         // timeStyle: "short",
                         // hourCycle: "h24",
                         month: "numeric",
                         day: "numeric",
                         timeZone: "America/New_York",
-                      }
-                    ) +
+                      }) +
                       " | " +
-                      singleWorkout.ride.title}
-                  </option>
-                ))}
+                      singleWorkout.workout.ride.title}
+                </option>
+              ))}
         </select>
 
         <br></br>
-
-        <label>Workout 2</label>
-        <select
-          className={styles.dropDown}
-          name="workout2"
-          onChange={(event) => {
-            handleWorkoutToggle({
-              workoutSelected: event.target.value,
-              userNumber: 1,
-            });
-          }}
-          value={workoutToDisplay[1].workout_index ?? ""}
-        >
-          {selectedUser[1].user_index == null
-            ? null
-            : workoutList[selectedUser[1].user_index]
-                .filter(
-                  (singleWorkout) =>
-                    singleWorkout.fitness_discipline ===
-                    plotMetrics[selectedFitnessDiscipline].fitness_discipline
-                )
-                .map((singleWorkout, index) => (
-                  <option key={index} value={index}>
-                    {new Date(singleWorkout.created_at * 1000).toLocaleString(
-                      "en-US",
-                      {
-                        // dateStyle: "short",
-                        // timeStyle: "short",
-                        // hourCycle: "h24",
-                        month: "numeric",
-                        day: "numeric",
-                        timeZone: "America/New_York",
-                      }
-                    ) +
-                      " | " +
-                      singleWorkout.ride.title}
-                  </option>
-                ))}
-        </select>
 
         <br></br>
         <br></br>
@@ -798,40 +786,40 @@ export default function Home({
               </tr>
             </thead>
             <tbody>
-              {selectedUser.map((user, user_index2) => (
-                <tr key={user_index2}>
-                  <td
-                    style={{
-                      color: stringToColor(
-                        userInfo[selectedUser[user_index2].user_index]
-                          ?.username ?? " "
-                      ),
-                    }}
-                  >
-                    {userInfo[selectedUser[user_index2].user_index]?.username ??
-                      null}
-                  </td>
-                  <td>
-                    {dateSummariesRef.current[user_index2]
-                      ? new Date(
-                          dateSummariesRef.current[user_index2] * 1000
-                        ).toLocaleString("en-US", {
-                          // dateStyle: "short",
-                          // timeStyle: "short",
-                          // hourCycle: "h24",
-                          month: "numeric",
-                          day: "numeric",
-                          timeZone: "America/New_York",
-                        })
-                      : null}
-                  </td>
-                  {totalSummariesRef.current.map((metric, metric_index) => (
-                    <td key={metric_index}>
-                      {metric.userValues[user_index2]?.value ?? null}
+              {totalSummariesRef.current[0].userValues.map(
+                (user, user_index2) => (
+                  <tr key={user_index2}>
+                    <td
+                      style={{
+                        color: stringToColor(
+                          userSummariesRef.current[user_index2]
+                        ),
+                      }}
+                    >
+                      {userSummariesRef.current[user_index2]}
                     </td>
-                  ))}
-                </tr>
-              ))}
+                    <td>
+                      {dateSummariesRef.current[user_index2]
+                        ? new Date(
+                            dateSummariesRef.current[user_index2] * 1000
+                          ).toLocaleString("en-US", {
+                            // dateStyle: "short",
+                            // timeStyle: "short",
+                            // hourCycle: "h24",
+                            month: "numeric",
+                            day: "numeric",
+                            timeZone: "America/New_York",
+                          })
+                        : null}
+                    </td>
+                    {totalSummariesRef.current.map((metric, metric_index) => (
+                      <td key={metric_index}>
+                        {metric.userValues[user_index2]?.value ?? null}
+                      </td>
+                    ))}
+                  </tr>
+                )
+              )}
             </tbody>
           </table>
         </div>
@@ -843,14 +831,12 @@ export default function Home({
           <LineGraph
             key={metric_index}
             {...{
-              margin: { top: 30, right: 50, bottom: 30, left: 50 },
+              margin: { top: 40, right: 50, bottom: 30, left: 50 },
               totalWidth: 800,
               totalHeight: 180,
               data: currMetric,
-              lineLabel: [
-                userInfo[selectedUser[0].user_index ?? 0].username,
-                userInfo[selectedUser[1].user_index ?? 0].username,
-              ],
+              lineLabel: userSummariesRef.current,
+              // lineLabel: currMetric.map(() => "asdf"),
               title:
                 plotMetrics[selectedFitnessDiscipline].metrics[metric_index],
               // plotMultipleLines:

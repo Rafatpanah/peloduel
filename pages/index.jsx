@@ -4,7 +4,6 @@ import Image from "next/image";
 import styles from "../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
 import TagManager from "react-gtm-module";
-import { style } from "d3";
 
 export default function Home(props) {
   useEffect(() => {

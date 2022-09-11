@@ -1,14 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { verify } from "./components/util";
 
-export const config = {
-  matcher: "/app/:path*",
-};
-
+// https://github.com/vercel/next.js/discussions/38227
 export async function middleware(req) {
-  const JWTCookie = req.cookies.get("JWTCookie") ?? null;
+  const JWTsecret = process.env.SECRET;
 
-  // redirect if the user token does not exist
-  if (!JWTCookie) {
-    return NextResponse.redirect(new URL("/login", req.url));
+  const jwt = req.cookies.get("JWTCookie");
+  const url = req.nextUrl.clone();
+
+  if (req.url.includes("/app")) {
+    if (jwt === undefined) {
+      console.log("jwt not there");
+      url.pathname = "/login";
+      return NextResponse.redirect(url);
+    }
+
+    try {
+      await verify({ token: jwt, secret: JWTsecret });
+      return NextResponse.next();
+    } catch (error) {
+      url.pathname = "/login";
+      return NextResponse.redirect(url);
+    }
   }
+
+  return NextResponse.next();
 }

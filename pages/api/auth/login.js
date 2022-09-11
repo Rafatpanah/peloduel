@@ -1,6 +1,18 @@
-import { sign } from "jsonwebtoken";
+import { SignJWT } from "jose";
 
 const JWTsecret = process.env.SECRET;
+
+export async function sign({ payload, secret }) {
+  const iat = Math.floor(Date.now() / 1000);
+  const exp = iat + 60 * 60 * 24; // one day
+
+  return new SignJWT({ ...payload })
+    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
+    .setExpirationTime(exp)
+    .setIssuedAt(iat)
+    .setNotBefore(iat)
+    .sign(new TextEncoder().encode(secret));
+}
 
 export default async function handler(req, res) {
   const { username, password } = req.body;
@@ -23,14 +35,14 @@ export default async function handler(req, res) {
 
   if (session_id) {
     // create JWT signed token
-    const JWTtoken = sign(
-      {
-        exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 1, // 1 day
+    const JWTtoken = await sign({
+      payload: {
+        // exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 1, // 1 day
         session_id,
         user_id,
       },
-      JWTsecret
-    );
+      secret: JWTsecret,
+    });
 
     res.setHeader(
       "Set-Cookie",

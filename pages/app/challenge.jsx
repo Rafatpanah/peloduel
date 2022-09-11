@@ -3,10 +3,13 @@ import Image from "next/image";
 import styles from "../../styles/Home.module.css";
 import * as d3 from "d3";
 import React, { useRef, useState, useEffect } from "react";
-import crypto from "crypto";
 import Link from "next/link";
 import TagManager from "react-gtm-module";
-import { decode } from "jsonwebtoken";
+import {
+  stringToColor,
+  verify,
+  capitalizeFirstLetter,
+} from "../../components/util";
 
 export async function getServerSideProps(context) {
   /*----- Set Date Range of Interest -----*/
@@ -21,7 +24,29 @@ export async function getServerSideProps(context) {
 
   /*----- Authenticate -----*/
 
-  const { session_id, user_id } = decode(context.req.cookies.JWTCookie);
+  const JWTsecret = process.env.SECRET;
+
+  try {
+    var { session_id, user_id } = await verify({
+      token: context.req.cookies.JWTCookie,
+      secret: JWTsecret,
+    });
+  } catch (err) {
+    console.log("not verified");
+    context.res.setHeader(
+      "Set-Cookie",
+      `JWTCookie=0; httpOnly=true; secure=${
+        process.env.NODE_ENV !== "development"
+      }; sameSite=strict; expires=${new Date(0)}; max-age=-1; path=/`
+    );
+
+    return {
+      redirect: {
+        permanent: false,
+        destination: "/login",
+      },
+    };
+  }
 
   /*----- Get Following -----*/
 
@@ -364,49 +389,6 @@ export async function getServerSideProps(context) {
       allData,
     }, // will be passed to the page component as props
   };
-}
-
-function random_rgba() {
-  const o = Math.round,
-    r = Math.random,
-    s = 255;
-  return (
-    "rgba(" +
-    o(r() * s) +
-    "," +
-    o(r() * s) +
-    "," +
-    o(r() * s) +
-    "," +
-    // r().toFixed(1) +
-    "1" +
-    ")"
-  );
-}
-function random_rgb() {
-  const o = Math.round,
-    r = Math.random,
-    s = 255;
-  return "rgb(" + o(r() * s) + "," + o(r() * s) + "," + o(r() * s) + ")";
-}
-function userToColor(user) {
-  const userHash = parseInt(
-    crypto.createHash("sha1").update(user).digest("hex").slice(0, 11),
-    16
-  ).toString();
-  const s = 255;
-  return (
-    "rgb(" +
-    (userHash.slice(0, 3) % s) +
-    "," +
-    (userHash.slice(4, 7) % s) +
-    "," +
-    (userHash.slice(8, 11) % s) +
-    ")"
-  );
-}
-function capitalizeFirstLetter(string) {
-  return string[0].toUpperCase() + string.slice(1);
 }
 
 export default function Home({
@@ -783,7 +765,7 @@ export default function Home({
   const formatDate = (date) => new Date(date).toISOString().slice(0, 10);
 
   const userColorRef = useRef(
-    userInfo.map((user) => userToColor(user.username))
+    userInfo.map((user) => stringToColor(user.username))
   );
 
   const margin = { top: 30, right: 50, bottom: 30, left: 50 };

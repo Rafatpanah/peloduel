@@ -1,28 +1,8 @@
 import React, { useRef, useEffect, useState } from "react";
 import styles from "../styles/Home.module.css";
 import * as d3 from "d3";
-import crypto from "crypto";
-import { min } from "d3";
-
-function stringToColor(string) {
-  if (!string) {
-    string = "asdf";
-  }
-  const userHash = parseInt(
-    crypto.createHash("sha1").update(string).digest("hex").slice(0, 11),
-    16
-  ).toString();
-  const s = 255;
-  return (
-    "rgb(" +
-    (userHash.slice(0, 3) % s) +
-    "," +
-    (userHash.slice(4, 7) % s) +
-    "," +
-    (userHash.slice(8, 11) % s) +
-    ")"
-  );
-}
+import { stringToColor } from "./util";
+// import Bananas from "./line_graph_multipath";
 
 export default function LineGraph({
   margin,

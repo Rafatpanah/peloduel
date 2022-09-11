@@ -6,7 +6,7 @@ import Link from "next/link";
 import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
-import { verify } from "../../components/util";
+import { verify } from "../components/util";
 
 export async function getServerSideProps(context) {
   const JWTCookie = context.req.cookies.JWTCookie ?? null;

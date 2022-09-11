@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verify } from "./components/util";
+import { jwtVerify } from "jose";
+
+const verify = async ({ token, secret }) => {
+  const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
+  return payload;
+};
 
 // https://github.com/vercel/next.js/discussions/38227
 export async function middleware(req) {

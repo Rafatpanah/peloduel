@@ -14,8 +14,6 @@ import {
 export async function getServerSideProps(context) {
   const { start, end } = context.query;
 
-  console.log("start", start, "end", end);
-
   const dateRangeForChallenge = {
     start: start,
     end: end,
@@ -99,6 +97,7 @@ export async function getServerSideProps(context) {
     morePagesAvailable = true,
   }) {
     if (!morePagesAvailable) {
+      // end of data flagged, exit
       return allData;
     }
 
@@ -116,18 +115,49 @@ export async function getServerSideProps(context) {
       .then((response) => response.json())
       .catch(console.log);
 
+    // handle if no data is returned
+    if (data.length > 0) {
+      // check to see if challenge end date is older than current data set
+      if (
+        data[data.length - 1].created_at > dateRangeForChallenge.end &&
+        page_count - 1 > currentPage
+      ) {
+        // if so go back for older data as there are more pages
+        return getWorkoutList({
+          id,
+          allData: allData,
+          currentPage: currentPage + 1,
+          morePagesAvailable: true,
+        });
+      } else if (
+        data[data.length - 1].created_at > dateRangeForChallenge.end &&
+        page_count - 1 === currentPage
+      ) {
+        // challenge end is older than data set, but no more data is available
+        // end of data
+        return allData;
+      }
+    } else {
+      // handle no data returned
+      // end of data
+      return allData;
+    }
+
+    // filter data for desired date range
     const filteredData = data.filter(
       (e) =>
         e.created_at > dateRangeForChallenge.start &&
         e.created_at < dateRangeForChallenge.end
     );
 
+    // add data and keep going if more data exists
     return getWorkoutList({
       id,
       allData: allData.concat(filteredData),
       currentPage: currentPage + 1,
       morePagesAvailable:
-        data.length === filteredData.length && currentPage < page_count,
+        data[data.length - 1].created_at > dateRangeForChallenge.start &&
+        currentPage < page_count - 1,
     });
   } // end of getWorkoutList
 

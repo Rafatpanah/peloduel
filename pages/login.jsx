@@ -37,8 +37,10 @@ export default function Home() {
     NProgress.start();
     event.preventDefault();
 
-    const existingIndexedDBPromis = await indexedDB.databases();
-    const existingIndexedDB = existingIndexedDBPromis.map((db) => db.name);
+    // const existingIndexedDBPromis = await indexedDB.databases();
+    const existingIndexedDB = (await indexedDB.databases()).map(
+      (db) => db.name
+    );
 
     const sendToAPI = { ...userCredentials, db_names: existingIndexedDB };
     // console.log(sendToAPI);

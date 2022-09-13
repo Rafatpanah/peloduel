@@ -47,6 +47,63 @@ export default function Home({ allData: { user_id, dbFound } }) {
   });
   const router = useRouter();
 
+  const [dateRange, setDateRange] = useState(() => ({
+    start: null,
+    end: null,
+  }));
+
+  const timeZoneOffsetSec = new Date().getTimezoneOffset() * 60 * 1;
+  const timeZoneName = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  function readFromDB() {
+    const request = indexedDB.open(`PeloDuel_${user_id}`, 1);
+    request.onerror = function (event) {
+      console.error("An error occurred with IndexedDB");
+      console.error(event);
+    };
+
+    request.onupgradeneeded = function () {
+      const db = request.result;
+      const store = db.createObjectStore("dateRange", { keyPath: "key" });
+    };
+    request.onsuccess = function () {
+      console.log("Database opened successfully");
+      const db = request.result;
+      const transaction = db.transaction("dateRange", "readwrite");
+      const store = transaction.objectStore("dateRange");
+
+      const idQuery = store.get(1);
+      idQuery.onsuccess = function () {
+        console.log("idQuery", idQuery.result);
+        setDateRange(() => ({
+          start: idQuery.result.start,
+          end: idQuery.result.end,
+        }));
+
+        transaction.oncomplete = function () {
+          db.close();
+        };
+      };
+    };
+  }
+
+  useEffect(() => {
+    const indexedDB =
+      window.indexedDB ||
+      window.mozIndexedDB ||
+      window.webkitIndexedDB ||
+      window.msIndexedDB ||
+      window.shimIndexedDB;
+
+    if (!indexedDB) {
+      console.log("IndexedDB could not be found in this browser.");
+    }
+
+    if (dbFound) {
+      readFromDB();
+    }
+  }, []);
+
   const handleSubmit = async (event) => {
     NProgress.start();
     event.preventDefault();
@@ -86,17 +143,55 @@ export default function Home({ allData: { user_id, dbFound } }) {
           Logout
         </button>
         <ul>
-          <li>
-            {dbFound ? (
-              <Link href="/app/challenge">
-                <a>Challenge (August-November)</a>
-              </Link>
-            ) : (
+          {dbFound ? (
+            <div>
+              <li>
+                <Link
+                  href={{
+                    pathname: "/app/challenge",
+                    query: { start: dateRange.start, end: dateRange.end },
+                  }}
+                >
+                  <a>
+                    Challenge{" "}
+                    {dateRange.start
+                      ? "(" +
+                        new Date(dateRange.start * 1000).toLocaleString(
+                          "en-US",
+                          {
+                            dateStyle: "short",
+                            // timeStyle: "short",
+                            // hourCycle: "h12",
+                            timeZone: timeZoneName,
+                          }
+                        ) +
+                        " to " +
+                        new Date(dateRange.end * 1000).toLocaleString("en-US", {
+                          dateStyle: "short",
+                          // timeStyle: "short",
+                          // hourCycle: "h12",
+                          timeZone: timeZoneName,
+                        }) +
+                        ")"
+                      : null}
+                  </a>
+                </Link>
+              </li>
+              <br></br>
+              <li>
+                <Link href="/app/set_challenge_dates">
+                  <a>Edit Challenge Dates</a>
+                </Link>
+              </li>
+            </div>
+          ) : (
+            <li>
               <Link href="/app/set_challenge_dates">
                 <a>Set Challenge Dates</a>
               </Link>
-            )}
-          </li>
+            </li>
+          )}
+
           <br></br>
           <li>
             <Link href="/app/personal_stats">

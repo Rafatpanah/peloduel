@@ -12,22 +12,32 @@ import {
 } from "../../components/util";
 
 export async function getServerSideProps(context) {
-  /*----- Set Date Range of Interest -----*/
+  const { start, end } = context.query;
+
+  console.log("start", start, "end", end);
 
   const dateRangeForChallenge = {
-    start: Math.floor(
-      new Date("2022-08-01T00:00:00.000-04:00").getTime() / 1000
-    ),
-    end: Math.floor(new Date("2022-12-01T00:00:00.000-04:00").getTime() / 1000),
+    start: start,
+    end: end,
     curr: new Date().getTime() / 1000,
   };
+
+  /*----- Set Date Range of Interest -----*/
+
+  // const dateRangeForChallenge = {
+  //   start: Math.floor(
+  //     new Date("2022-08-01T00:00:00.000-04:00").getTime() / 1000
+  //   ),
+  //   end: Math.floor(new Date("2022-12-01T00:00:00.000-04:00").getTime() / 1000),
+  //   curr: new Date().getTime() / 1000,
+  // };
 
   /*----- Authenticate -----*/
 
   const JWTsecret = process.env.SECRET;
 
   try {
-    var { session_id, user_id } = await verify({
+    var { session_id, user_id, dbFound } = await verify({
       token: context.req.cookies.JWTCookie,
       secret: JWTsecret,
     });
@@ -322,54 +332,84 @@ export async function getServerSideProps(context) {
   // all activity list to display
   const activityList = summaries.map((user) => ({
     username: user.username,
-    allWorkoutDetails: user.allWorkoutDetails.map((singleWorkout) => [
-      {
-        display_name: "Date",
-        value: new Date(singleWorkout.created_at * 1000).toLocaleString(
-          "en-US",
-          {
-            // dateStyle: "short",
-            // timeStyle: "short",
-            // hourCycle: "h24",
-            month: "numeric",
-            day: "numeric",
-            timeZone: "America/New_York",
-          }
-        ),
-        //.slice(0, 9)
-      },
-      {
-        display_name: "Name",
-        value: singleWorkout.name.replace(/workout/gi, ""),
-      },
-      {
-        display_name: "Duration (min)",
-        value: Math.round(singleWorkout.duration / 60),
-      },
-      {
-        display_name: "Output (kJ)",
-        value:
-          singleWorkout.summaries.find(
-            (summary) => summary.display_name === "Total Output"
-          )?.value ?? "-",
-      },
-      {
-        display_name: "Distance (mi)",
-        value:
-          singleWorkout.summaries.find(
-            (summary) => summary.display_name === "Distance"
-          )?.value ?? "-",
-      },
-      {
-        display_name: "Calories (kcal)",
-        value:
-          singleWorkout.summaries.find(
-            (summary) =>
-              summary.display_name === "Total Calories" ||
-              summary.display_name === "Calories"
-          )?.value ?? "-",
-      },
-    ]),
+    allWorkoutDetails:
+      user.allWorkoutDetails.length > 0
+        ? user.allWorkoutDetails.map((singleWorkout) => [
+            {
+              display_name: "Date",
+              value: new Date(singleWorkout.created_at * 1000).toLocaleString(
+                "en-US",
+                {
+                  // dateStyle: "short",
+                  // timeStyle: "short",
+                  // hourCycle: "h24",
+                  month: "numeric",
+                  day: "numeric",
+                  timeZone: "America/New_York",
+                }
+              ),
+              //.slice(0, 9)
+            },
+            {
+              display_name: "Name",
+              value: singleWorkout.name.replace(/workout/gi, ""),
+            },
+            {
+              display_name: "Duration (min)",
+              value: Math.round(singleWorkout.duration / 60),
+            },
+            {
+              display_name: "Output (kJ)",
+              value:
+                singleWorkout.summaries.find(
+                  (summary) => summary.display_name === "Total Output"
+                )?.value ?? "-",
+            },
+            {
+              display_name: "Distance (mi)",
+              value:
+                singleWorkout.summaries.find(
+                  (summary) => summary.display_name === "Distance"
+                )?.value ?? "-",
+            },
+            {
+              display_name: "Calories (kcal)",
+              value:
+                singleWorkout.summaries.find(
+                  (summary) =>
+                    summary.display_name === "Total Calories" ||
+                    summary.display_name === "Calories"
+                )?.value ?? "-",
+            },
+          ])
+        : [
+            [
+              {
+                display_name: "Date",
+                value: "",
+              },
+              {
+                display_name: "Name",
+                value: "",
+              },
+              {
+                display_name: "Duration (min)",
+                value: "",
+              },
+              {
+                display_name: "Output (kJ)",
+                value: "",
+              },
+              {
+                display_name: "Distance (mi)",
+                value: "",
+              },
+              {
+                display_name: "Calories (kcal)",
+                value: "",
+              },
+            ],
+          ],
   }));
 
   const allData = {
@@ -411,6 +451,10 @@ export default function Home({
 
   // console.log(reportByFitnessDiscipline);
   // console.log(reportByTotal);
+  // console.log("activityList", activityList);
+
+  const timeZoneOffsetSec = new Date().getTimezoneOffset() * 60 * 1;
+  const timeZoneName = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   // calculate days elapsed / days remaining for the challenge
   const dateDelta = {
@@ -1073,7 +1117,10 @@ export default function Home({
 
       <main className={styles.main}>
         <h1 className={styles.title}>PeloDuel</h1>
-
+        <br></br>
+        <Link href="/app">
+          <a>Home</a>
+        </Link>
         <p className={styles.description}>
           <i>
             The friends that you are following will automatically be added here.
@@ -1081,8 +1128,9 @@ export default function Home({
             Set a competition date range and may the best competitor win!
           </i>
           <br></br>
-          <Link href="/app">
-            <a>Home</a>
+          <br></br>
+          <Link href="/app/set_challenge_dates">
+            <a>Edit Challenge Dates</a>
           </Link>
           <br></br>
         </p>

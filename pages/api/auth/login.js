@@ -1,18 +1,6 @@
-import { SignJWT } from "jose";
+import { sign } from "../../../components/util_ssr";
 
 const JWTsecret = process.env.SECRET;
-
-export async function sign({ payload, secret }) {
-  const iat = Math.floor(Date.now() / 1000);
-  const exp = iat + 60 * 60 * 24; // one day
-
-  return new SignJWT({ ...payload })
-    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
-    .setExpirationTime(exp)
-    .setIssuedAt(iat)
-    .setNotBefore(iat)
-    .sign(new TextEncoder().encode(secret));
-}
 
 export default async function handler(req, res) {
   const { username, password, db_names } = req.body;

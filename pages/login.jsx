@@ -6,40 +6,6 @@ import Link from "next/link";
 import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
-import { verify } from "../components/util";
-
-export async function getServerSideProps(context) {
-  const JWTCookie = context.req.cookies.JWTCookie ?? null;
-
-  const JWTsecret = process.env.SECRET;
-  if (JWTCookie) {
-    try {
-      var { session_id, user_id } = await verify({
-        token: JWTCookie,
-        secret: JWTsecret,
-      });
-      console.log("verified");
-      return {
-        redirect: {
-          destination: "/app",
-          permanent: false,
-        },
-      };
-    } catch (err) {
-      console.log("not verified");
-      context.res.setHeader(
-        "Set-Cookie",
-        `JWTCookie=0; httpOnly=true; secure=${
-          process.env.NODE_ENV !== "development"
-        }; sameSite=strict; expires=${new Date(0)}; max-age=-1; path=/`
-      );
-    }
-  }
-
-  return {
-    props: {}, // will be passed to the page component as props
-  };
-}
 
 export default function Home() {
   useEffect(() => {
@@ -54,22 +20,41 @@ export default function Home() {
     password: null,
   }));
 
+  useEffect(() => {
+    const indexedDB =
+      window.indexedDB ||
+      window.mozIndexedDB ||
+      window.webkitIndexedDB ||
+      window.msIndexedDB ||
+      window.shimIndexedDB;
+    if (!indexedDB) {
+      console.log("IndexedDB could not be found in this browser.");
+    }
+  }, []);
+
   const handleSubmit = async (event) => {
     setLoginFailed(false);
     NProgress.start();
     event.preventDefault();
+
+    const existingIndexedDBPromis = await indexedDB.databases();
+    const existingIndexedDB = existingIndexedDBPromis.map((db) => db.name);
+
+    const sendToAPI = { ...userCredentials, db_names: existingIndexedDB };
+    // console.log(sendToAPI);
 
     const userLogin = await fetch("/api/auth/login", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(userCredentials),
-    }).then((response) => response.json());
+      body: JSON.stringify(sendToAPI),
+    });
+    const userLoginResponse = await userLogin.json();
 
     NProgress.done();
-    // console.log(userLogin);
-    userLogin.error === false ? router.push("/app/") : setLoginFailed(true);
+
+    userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
   };
 
   return (

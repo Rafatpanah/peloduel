@@ -15,7 +15,7 @@ export async function sign({ payload, secret }) {
 }
 
 export default async function handler(req, res) {
-  const { username, password } = req.body;
+  const { username, password, db_names } = req.body;
 
   // authenticate a session and get my user ID
   const { session_id, user_id } = await fetch(
@@ -33,6 +33,12 @@ export default async function handler(req, res) {
     }
   ).then((response) => response.json());
 
+  // const dbFound = db_names.map((db) => db.includes(user_id));
+  const dbFound = db_names
+    ? db_names.find((db) => db.includes(user_id))?.length > 0
+    : false;
+  // console.log(dbFound);
+
   if (session_id) {
     // create JWT signed token
     const JWTtoken = await sign({
@@ -40,6 +46,7 @@ export default async function handler(req, res) {
         // exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 1, // 1 day
         session_id,
         user_id,
+        dbFound,
       },
       secret: JWTsecret,
     });

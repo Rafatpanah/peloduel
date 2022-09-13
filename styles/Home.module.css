@@ -77,6 +77,10 @@
   font-size: 12px;
 }
 
+.datePicker {
+  margin: 10px;
+}
+
 .code {
   background: #fafafa;
   border-radius: 5px;

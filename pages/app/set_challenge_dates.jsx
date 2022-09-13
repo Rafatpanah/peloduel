@@ -203,43 +203,49 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
           Set the date range for your challenege
         </p>
 
-        <div>
+        <div className={styles.description3}>
           <form onSubmit={handleSubmit}>
-            <label>
-              Start Date:&nbsp;
-              <input
-                type="date"
-                value={
-                  dateRange.start ? formatDate(dateRange.start * 1000) : ""
-                }
-                onChange={(event) => {
-                  setDateRange((state) => ({
-                    ...state,
-                    start:
-                      new Date(event.target.value).getTime() / 1000 +
-                      timeZoneOffsetSec,
-                  }));
-                }}
-              />
-            </label>
-            &nbsp;&nbsp;&nbsp;
-            <label>
-              End Date:&nbsp;
-              <input
-                type="date"
-                value={dateRange.end ? formatDate(dateRange.end * 1000) : ""}
-                onChange={(event) => {
-                  setDateRange((state) => ({
-                    ...state,
-                    end:
-                      new Date(event.target.value).getTime() / 1000 +
-                      timeZoneOffsetSec,
-                  }));
-                }}
-              />
-            </label>
-            &nbsp;&nbsp;&nbsp;
-            <input type="submit" value="Submit"></input>
+            <div>
+              <label>
+                Start Date:&nbsp;
+                <input
+                  className={styles.datePicker}
+                  type="date"
+                  value={
+                    dateRange.start ? formatDate(dateRange.start * 1000) : ""
+                  }
+                  onChange={(event) => {
+                    setDateRange((state) => ({
+                      ...state,
+                      start:
+                        new Date(event.target.value).getTime() / 1000 +
+                        timeZoneOffsetSec,
+                    }));
+                  }}
+                />
+              </label>
+            </div>
+            <div>
+              <label>
+                End Date:&nbsp;
+                <input
+                  className={styles.datePicker}
+                  type="date"
+                  value={dateRange.end ? formatDate(dateRange.end * 1000) : ""}
+                  onChange={(event) => {
+                    setDateRange((state) => ({
+                      ...state,
+                      end:
+                        new Date(event.target.value).getTime() / 1000 +
+                        timeZoneOffsetSec,
+                    }));
+                  }}
+                />
+              </label>
+            </div>
+            <div>
+              <input type="submit" value="Submit"></input>
+            </div>
           </form>
         </div>
       </main>

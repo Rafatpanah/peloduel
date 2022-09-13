@@ -1142,7 +1142,7 @@ export default function Home({
                 dateStyle: "long",
                 // timeStyle: "short",
                 // hourCycle: "h12",
-                timeZone: "America/New_York",
+                timeZone: timeZoneName,
               }
             )}{" "}
             to{" "}
@@ -1152,7 +1152,7 @@ export default function Home({
                 dateStyle: "long",
                 // timeStyle: "short",
                 // hourCycle: "h12",
-                timeZone: "America/New_York",
+                timeZone: timeZoneName,
               }
             )}
           </p>
@@ -1168,7 +1168,7 @@ export default function Home({
                 dateStyle: "long",
                 timeStyle: "short",
                 hourCycle: "h12",
-                timeZone: "America/New_York",
+                timeZone: timeZoneName,
               }
             )}
           </p>
@@ -1426,7 +1426,7 @@ export default function Home({
                     dateStyle: "long",
                     // timeStyle: "short",
                     hourCycle: "h12",
-                    timeZone: "America/New_York",
+                    timeZone: timeZoneName,
                   }
                 )}
                 )
@@ -1750,7 +1750,7 @@ export default function Home({
                 dateStyle: "long",
                 // timeStyle: "short",
                 hourCycle: "h12",
-                timeZone: "America/New_York",
+                timeZone: timeZoneName,
               }
             )}
             )

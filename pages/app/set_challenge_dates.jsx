@@ -203,6 +203,7 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
           Set the date range for your challenege
         </p>
 
+        {/* need to add validation to date ranges */}
         <div className={styles.description3}>
           <form onSubmit={handleSubmit}>
             <div>

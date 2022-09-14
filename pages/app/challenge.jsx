@@ -895,6 +895,7 @@ export default function Home({
       )
       .flat()
   );
+
   // function to bound slider range
   const clamp = (n, min, max) => Math.max(Math.min(n, max), min);
 
@@ -1068,7 +1069,7 @@ export default function Home({
     ...reportByTotal.map((user, user_index) =>
       usersToDisplayRef.current.find(
         (usersToDisplay) => usersToDisplay === user_index
-      )
+      ) !== undefined
         ? user[totalScaleFactor.plot_key][
             summaryCategories[barChartData.plot_key]
           ]

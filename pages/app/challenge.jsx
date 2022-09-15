@@ -6,6 +6,7 @@ import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import TagManager from "react-gtm-module";
 import {
+  indexToColor,
   stringToColor,
   verify,
   capitalizeFirstLetter,

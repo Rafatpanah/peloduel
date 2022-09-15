@@ -7,7 +7,7 @@ import Link from "next/link";
 import TagManager from "react-gtm-module";
 import LineGraph from "../../components/line_graph";
 import NProgress from "nprogress";
-import { stringToColor, verify } from "../../components/util";
+import { indexToColor, stringToColor, verify } from "../../components/util";
 
 export async function getServerSideProps(context) {
   /*----- Set Date Range of Interest -----*/
@@ -791,9 +791,10 @@ export default function Home({
                   <tr key={user_index2}>
                     <td
                       style={{
-                        color: stringToColor(
-                          userSummariesRef.current[user_index2]
-                        ),
+                        // color: stringToColor(
+                        //   userSummariesRef.current[user_index2]
+                        // ),
+                        color: indexToColor(user_index2),
                       }}
                     >
                       {userSummariesRef.current[user_index2]}

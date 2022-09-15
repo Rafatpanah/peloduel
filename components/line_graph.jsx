@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import styles from "../styles/Home.module.css";
 import * as d3 from "d3";
-import { stringToColor } from "./util";
+import { indexToColor, stringToColor } from "./util";
 // import Bananas from "./line_graph_multipath";
 
 export default function LineGraph({
@@ -189,7 +189,8 @@ export default function LineGraph({
           y="20"
           style={{
             fontSize: 20,
-            fill: stringToColor(title),
+            // fill: stringToColor(title),
+            fill: "black",
           }}
         >
           {title}
@@ -210,9 +211,10 @@ export default function LineGraph({
                 <path
                   d={line(currMetric)}
                   // stroke={stringToColor(labels + usernames[index])}
-                  stroke={stringToColor(lineLabel[index])}
+                  // stroke={stringToColor(lineLabel[index])}
+                  stroke={indexToColor(index)}
                   strokeWidth="1"
-                  style={index > 0 ? { strokeDasharray: "5,5" } : null}
+                  // style={index > 0 ? { strokeDasharray: "5,5" } : null}
                   fill="none"
                 />
                 <g ref={svgLabelsRef} visibility={cursorLabelVisibility}>
@@ -220,7 +222,8 @@ export default function LineGraph({
                     cx={cursorLabel.x}
                     cy={cursorLabel.y[index]}
                     r="5"
-                    stroke={stringToColor(lineLabel[index])}
+                    // stroke={stringToColor(lineLabel[index])}
+                    stroke={indexToColor(index)}
                     strokeWidth="2"
                     fill="none"
                   />
@@ -268,16 +271,17 @@ export default function LineGraph({
             <g>
               <path
                 d={line(data)}
-                stroke={stringToColor(title)}
+                // stroke={stringToColor(title)}
                 strokeWidth="1"
-                fill="none"
+                fill="black"
               />
               <g ref={svgLabelsRef} visibility={cursorLabelVisibility}>
                 <circle
                   cx={cursorLabel.x}
                   cy={cursorLabel.y}
                   r="5"
-                  stroke={stringToColor(title)}
+                  // stroke={stringToColor(title)}
+                  stroke={indexToColor(1)}
                   strokeWidth="2"
                   fill="none"
                 />

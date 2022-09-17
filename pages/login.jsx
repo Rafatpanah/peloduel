@@ -6,6 +6,31 @@ import Link from "next/link";
 import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
+import { verify } from "../components/util";
+
+export async function getServerSideProps(context) {
+  const JWTsecret = process.env.SECRET;
+  if (context.req.cookies.JWTCookie) {
+    try {
+      var { session_id, user_id, dbFound } = await verify({
+        token: context.req.cookies.JWTCookie,
+        secret: JWTsecret,
+      });
+      return {
+        redirect: {
+          permanent: false,
+          destination: "/app",
+        },
+      };
+    } catch (err) {
+      console.log("not verified");
+    }
+  }
+
+  return {
+    props: {}, // will be passed to the page component as props
+  };
+}
 
 export default function Home() {
   useEffect(() => {

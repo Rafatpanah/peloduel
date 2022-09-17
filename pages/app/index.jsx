@@ -47,6 +47,11 @@ export default function Home({ allData: { user_id, dbFound } }) {
   });
   const router = useRouter();
 
+  // if we need to refresh serversideprops
+  // const refreshData = () => {
+  //   router.replace(router.asPath);
+  // };
+
   const [dateRange, setDateRange] = useState(() => ({
     start: null,
     end: null,

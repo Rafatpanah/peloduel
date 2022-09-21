@@ -35,6 +35,7 @@ export default function Home(props) {
           <li>Compare your workout to friends that did the same workout</li>
           <li>Compare any two workouts between friends</li>
           <li>Compare any workout to a past workout</li>
+          <li>This is a work in progress, things might break</li>
           <li>
             Send feedback to PeloDuel@gmail.com
             {/* {" "}<a href="mailto: PeloDuel@gmail.com">PeloDuel@gmail.com</a> */}

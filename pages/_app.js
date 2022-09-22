@@ -3,6 +3,7 @@ import "../styles/nprogress.css";
 import { useRouter } from "next/router";
 import React, { useState, useEffect } from "react";
 import NProgress from "nprogress";
+import Layout from "../components/layout";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -28,9 +29,12 @@ function MyApp({ Component, pageProps }) {
 
   return (
     // <>{loading.status ? <h2>Loading....</h2> : <Component {...pageProps} />}</>
-    <>
+    // <>
+    //   <Component {...pageProps} />
+    // </>
+    <Layout>
       <Component {...pageProps} />
-    </>
+    </Layout>
   );
 }
 

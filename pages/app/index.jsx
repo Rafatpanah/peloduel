@@ -6,6 +6,7 @@ import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../../components/util";
+import Layout from "../../components/layout";
 
 export async function getServerSideProps(context) {
   const JWTsecret = process.env.SECRET;

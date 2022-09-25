@@ -27,8 +27,8 @@ export default function Home(props) {
             position: relative;
           `}
         >
-          I'll keep this updated with things that are being worked and future
-          items.
+          I&apos;ll keep this updated with things that are being worked and
+          future items.
         </p>
       </main>
     </div>

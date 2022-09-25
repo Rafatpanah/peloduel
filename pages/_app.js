@@ -28,10 +28,6 @@ function MyApp({ Component, pageProps }) {
   }, [router]);
 
   return (
-    // <>{loading.status ? <h2>Loading....</h2> : <Component {...pageProps} />}</>
-    // <>
-    //   <Component {...pageProps} />
-    // </>
     <Layout>
       <Component {...pageProps} />
     </Layout>

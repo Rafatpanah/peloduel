@@ -1,0 +1,15 @@
+.container_flex {
+  display: flex;
+  padding: 0;
+  margin: 0;
+}
+.container_block {
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+}
+.container_absoulte {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+}

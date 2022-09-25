@@ -95,16 +95,20 @@ export default function Home() {
 
         <h1>Login</h1>
         <p className={styles.description2}>Log in with your Peloton account.</p>
-        <p className={styles.description3}>
-          <i>
-            Peloton does not currently offer a way to authenticate via OAuth.
-            <br></br>The unofficial API authenticates with the Peloton user
-            credentials.
-            <br></br>
-            No email addresses or passwords are stored, only used to
-            authenticate with the API.
-          </i>
-        </p>
+        <details>
+          <summary>Why?</summary>
+          <p className={styles.description3}>
+            <i>
+              Peloton does not currently offer a way to authenticate via OAuth.
+              <br></br>The unofficial API authenticates with the Peloton user
+              credentials.
+              <br></br>
+              No email addresses or passwords are stored, only used to
+              authenticate with the API.
+            </i>
+          </p>
+        </details>
+
         <br></br>
         <Link href="/">
           <a>Home</a>

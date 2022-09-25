@@ -1,20 +1,81 @@
+import { useState } from "react";
 import SideNavBar from "./SideNavBar";
-import styles from "../styles/SideNavBar.module.css";
+import { css, cx } from "@emotion/css";
 
 export default function Layout({ children }) {
+  const [sideBarOpen, setSideBarOpen] = useState(false);
+
   return (
     <>
-      <div className={styles.container_flex}>
-        <SideNavBar />
-        <div className={styles.container_block}>
-          <h1>PeloDuel</h1>
-          <h2>
-            Header goes here make it long so I can see what it might look like
-          </h2>
-          <main>{children}</main>
-        </div>
-        {/* <Footer /> */}
-      </div>
+      <header
+        className={css`
+          display: flex;
+          position: fixed;
+          top: 0;
+          z-index: 3;
+          font-size: 20px;
+          background-color: darkorchid;
+          color: aliceblue;
+          height: 50px;
+          width: 100%;
+          justify-content: center;
+          align-items: center;
+        `}
+      >
+        <img
+          className={css`
+            position: fixed;
+            margin: 0;
+            top: 5px;
+            left: 10px;
+            height: 40px;
+            transition: 450ms;
+            transform: ${sideBarOpen ? "rotate(180deg)" : "rotate(0deg)"};
+          `}
+          // src="/img/control.png"
+          src="/img/menu_3.webp"
+          onClick={() => setSideBarOpen(!sideBarOpen)}
+        />
+        PeloDuel
+      </header>
+      <SideNavBar {...{ sideBarOpen }} />
+      <main
+        className={css`
+          padding-top: 50px;
+          &::after {
+            position: fixed;
+            content: "";
+            z-index: 1;
+            inset: 0px;
+            opacity: ${sideBarOpen ? "1" : "0"};
+            background-color: rgba(0, 0, 0, 0.33);
+            transition: opacity 450ms cubic-bezier(0.23, 1, 0.32, 1) 0s
+              ${sideBarOpen
+                ? "transform 0ms cubic-bezier(0.23, 1, 0.32, 1) 450ms"
+                : null};
+            transform: ${sideBarOpen ? "translateX(0%)" : "translateX(-100%)"};
+          }
+        `}
+        onClick={() => setSideBarOpen(false)}
+        ont
+      >
+        {children}
+      </main>
+      <footer
+        className={css`
+          display: flex;
+          align-content: center;
+          font-size: 20px;
+          background-color: lightsalmon;
+          color: aliceblue;
+          height: 50px;
+          width: 100%;
+          justify-content: center;
+          align-items: center;
+        `}
+      >
+        &copy; 2022
+      </footer>
     </>
   );
 }

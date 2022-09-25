@@ -31,7 +31,7 @@ export default function Home(props) {
         </p>
         <h2>Who am I?</h2>
         <p>
-          Hi! I'm Ramin Rafatpanah. I started this project as a way to keep
+          Hi! I&apos;m Ramin Rafatpanah. I started this project as a way to keep
           track of friendly challenges. Soon I found there were no good ways to
           compare your workouts to to a friends or even your own data to a
           previous workout. This project is a hobby to learn about web

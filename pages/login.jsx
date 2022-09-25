@@ -1,12 +1,12 @@
 import Head from "next/head";
 import Image from "next/image";
-import styles from "../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../components/util";
+import { css, cx } from "@emotion/css";
 
 export async function getServerSideProps(context) {
   const JWTsecret = process.env.SECRET;
@@ -85,70 +85,122 @@ export default function Home() {
   };
 
   return (
-    <main>
-      <div className={styles.main}>
-        <Head>
-          <title>Login</title>
-          <meta name="description" content="Track Peloton Stats" />
-          <link rel="icon" href="/favicon.ico" />
-        </Head>
+    <main
+      className={css`
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 80vh;
+      `}
+    >
+      <Head>
+        <title>Login</title>
+        <meta name="description" content="Track Peloton Stats" />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
 
-        <h1>Login</h1>
-        <p className={styles.description2}>Log in with your Peloton account.</p>
-        <details>
-          <summary>Why?</summary>
-          <p className={styles.description3}>
-            <i>
+      <p
+        className={css`
+          display: flex;
+          margin-top: 50px;
+        `}
+      >
+        Log in with your Peloton account.
+      </p>
+      <details
+        className={css`
+          padding: 5px;
+          padding-bottom: 40px;
+          width: 90%;
+          text-align: center;
+        `}
+      >
+        <summary>Why?</summary>
+        <ul>
+          <i>
+            <li>
               Peloton does not currently offer a way to authenticate via OAuth.
-              <br></br>The unofficial API authenticates with the Peloton user
+            </li>
+            <li>
+              The unofficial API authenticates with the Peloton user
               credentials.
-              <br></br>
+            </li>
+            <li>
               No email addresses or passwords are stored, only used to
               authenticate with the API.
-            </i>
-          </p>
-        </details>
-
-        <br></br>
-        <Link href="/">
-          <a>Home</a>
-        </Link>
-        <br></br>
-        <div>{loginFailed ? <h2>Login Failed!</h2> : null}</div>
-        <div>
-          <form onSubmit={handleSubmit}>
-            <label htmlFor="username">e-mail address</label>
-            <br></br>
-            <input
-              type="text"
-              id="username"
-              name="username"
-              onChange={(event) => {
-                setUserCredentials((state) => ({
-                  ...state,
-                  username: event.target.value,
-                }));
-              }}
-            ></input>
-            <br></br>
-            <label htmlFor="password">password</label>
-            <br></br>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              autoComplete="off"
-              onChange={(event) => {
-                setUserCredentials((state) => ({
-                  ...state,
-                  password: event.target.value,
-                }));
-              }}
-            ></input>
-            <br></br>
-            <input type="submit" value="Submit"></input>
-          </form>
-        </div>
+            </li>
+          </i>
+        </ul>
+      </details>
+      <div>{loginFailed ? <h2>Login Failed!</h2> : null}</div>
+      <div>
+        <form
+          className={css`
+            display: block;
+            text-align: center;
+          `}
+          onSubmit={handleSubmit}
+        >
+          <label
+            className={css`
+              display: block;
+              text-align: center;
+            `}
+            htmlFor="username"
+          >
+            E-Mail Address
+          </label>
+          <input
+            className={css`
+              display: block;
+              text-align: center;
+              width: 300px;
+            `}
+            type="text"
+            id="username"
+            name="username"
+            onChange={(event) => {
+              setUserCredentials((state) => ({
+                ...state,
+                username: event.target.value,
+              }));
+            }}
+          ></input>
+          <label
+            className={css`
+              display: block;
+              text-align: center;
+            `}
+            htmlFor="password"
+          >
+            Password
+          </label>
+          <input
+            className={css`
+              display: block;
+              text-align: center;
+              width: 300px;
+            `}
+            type="password"
+            id="password"
+            name="password"
+            autoComplete="off"
+            onChange={(event) => {
+              setUserCredentials((state) => ({
+                ...state,
+                password: event.target.value,
+              }));
+            }}
+          ></input>
+          <input
+            className={css`
+              display: block;
+              margin: 10px 0 10px 0;
+            `}
+            type="submit"
+            value="Submit"
+          ></input>
+        </form>
       </div>
     </main>
   );

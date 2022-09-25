@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { css, cx } from "@emotion/css";
 
-export default function SideNavBar({ sideBarOpen }) {
+export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
   // const Menus = [
   //   { title: "Dashboard", src: "Chart_fill", path: "/" },
   //   { title: "Inbox", src: "Chat", path: "/" },
@@ -19,6 +19,11 @@ export default function SideNavBar({ sideBarOpen }) {
     { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
     { title: "Personal Stats", src: "Search.png", path: "/app/personal_stats" },
     { title: "Comparison", src: "Chart.png", path: "/app/comparison_stats" },
+    {
+      title: "Future Features",
+      src: "under_construction.png",
+      path: "/current_work",
+    },
     { title: "About Us", src: "about_us.png", path: "/about_us" },
   ];
 
@@ -34,7 +39,7 @@ export default function SideNavBar({ sideBarOpen }) {
           background-color: darkorchid;
           color: aliceblue;
           height: 100vh;
-          width: 220px;
+          width: 250px;
           white-space: nowrap;
           transform: ${sideBarOpen
             ? "translateX(0px)"
@@ -60,7 +65,7 @@ export default function SideNavBar({ sideBarOpen }) {
               key={index}
             >
               <Link href={menu.path}>
-                <a>
+                <a onClick={() => setSideBarOpen(false)}>
                   <img
                     className={css`
                       padding: 10px;

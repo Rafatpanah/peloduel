@@ -4,33 +4,71 @@ import Image from "next/image";
 import styles from "../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
 import TagManager from "react-gtm-module";
+import { css, cx } from "@emotion/css";
 
 export default function Home(props) {
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
   return (
-    <div className={styles.container}>
+    <div>
       <Head>
         <title>Home</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main className={styles.main}>
-        <h1 className={styles.title}>PeloDuel</h1>
-        <p className={styles.description2}>
+      <main
+        className={css`
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        `}
+      >
+        <h1
+          className={css`
+            font-size: 30px;
+          `}
+        >
+          PeloDuel
+        </h1>
+        <p
+          className={css`
+            margin: 0;
+            padding: 10px;
+            line-height: 1.5;
+            font-size: 1rem;
+            text-align: center;
+          `}
+        >
           friendly<i>(ish)</i> Peloton competitions with your community
         </p>
-        <br></br>
         <Link href="/login">
-          <a>
+          <a
+            className={css`
+              padding: 10px;
+            `}
+          >
             <b>Login</b>
           </a>
         </Link>
-        <br></br>
-        <p>Features</p>
-        <ul>
+
+        <p
+          className={css`
+            font-size: 20px;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            padding-top: 40px;
+          `}
+        >
+          Features
+        </p>
+        <ul
+          className={css`
+            list-style-type: circle;
+          `}
+        >
           <li>Challenge your friends to competitions</li>
           <li>Compare your workout to friends that did the same workout</li>
           <li>Compare any two workouts between friends</li>
@@ -41,9 +79,15 @@ export default function Home(props) {
             {/* {" "}<a href="mailto: PeloDuel@gmail.com">PeloDuel@gmail.com</a> */}
           </li>
         </ul>
-        <br></br>
-        <br></br>
-        <p>
+        <p
+          className={css`
+            font-size: 18px;
+            text-align: center;
+            margin: 0;
+            padding: 10px;
+            padding-top: 50px;
+          `}
+        >
           <b>Example challenge summary:</b>
         </p>
         <Image
@@ -52,11 +96,16 @@ export default function Home(props) {
           width={1174 * 0.5}
           height={1105 * 0.5}
         />
-        <br></br>
-        <br></br>
-        <br></br>
 
-        <p>
+        <p
+          className={css`
+            font-size: 18px;
+            text-align: center;
+            margin: 0;
+            padding: 10px;
+            padding-top: 50px;
+          `}
+        >
           <b>Example of comparing your workout data:</b>
         </p>
         <Image

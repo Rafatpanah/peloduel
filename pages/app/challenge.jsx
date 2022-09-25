@@ -15,6 +15,15 @@ import {
 export async function getServerSideProps(context) {
   const { start, end } = context.query;
 
+  if (start === undefined || end === undefined) {
+    return {
+      redirect: {
+        permanent: false,
+        destination: "/app",
+      },
+    };
+  }
+
   const dateRangeForChallenge = {
     start: start,
     end: end,

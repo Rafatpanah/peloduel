@@ -1,6 +1,7 @@
 import { useState } from "react";
 import SideNavBar from "./SideNavBar";
 import { css, cx } from "@emotion/css";
+import Image from "next/image";
 
 export default function Layout({ children }) {
   const [sideBarOpen, setSideBarOpen] = useState(false);
@@ -22,23 +23,26 @@ export default function Layout({ children }) {
           align-items: center;
         `}
       >
-        <img
+        <div
           className={css`
             position: fixed;
             margin: 0;
             top: 5px;
             left: 10px;
-            height: 40px;
             transition: 450ms;
             transform: ${sideBarOpen ? "rotate(180deg)" : "rotate(0deg)"};
           `}
-          // src="/img/control.png"
-          src="/img/menu_3.webp"
-          onClick={() => setSideBarOpen(!sideBarOpen)}
-        />
+        >
+          <Image
+            height="40px"
+            width="40px"
+            src="/img/menu_3.webp"
+            onClick={() => setSideBarOpen(!sideBarOpen)}
+          />
+        </div>
         PeloDuel
       </header>
-      <SideNavBar {...{ sideBarOpen }} />
+      <SideNavBar {...{ sideBarOpen, setSideBarOpen }} />
       <main
         className={css`
           padding-top: 50px;

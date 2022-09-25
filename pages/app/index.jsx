@@ -6,6 +6,7 @@ import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../../components/util";
+import { css, cx } from "@emotion/css";
 
 export async function getServerSideProps(context) {
   const JWTsecret = process.env.SECRET;
@@ -129,25 +130,43 @@ export default function Home({ allData: { user_id, dbFound } }) {
   };
 
   return (
-    <div className={styles.container}>
+    <div>
       <Head>
         <title>Logged in Home</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main className={styles.main}>
-        <h1 className={styles.title}>PeloDuel</h1>
-        <br></br>
-        <br></br>
+      <main
+        className={css`
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        `}
+      >
         <button
+          className={css`
+            margin: 20px;
+            margin-top: 50px;
+          `}
           onClick={(event) => {
             handleSubmit(event);
           }}
         >
           Logout
         </button>
-        <ul>
+        <ul
+          className={css`
+            display: flex;
+            flex-direction: column;
+            /* align-items: center; */
+            margin: 20px;
+            list-style-type: circle;
+            & > li {
+              margin: 10px 0 10px 0;
+            }
+          `}
+        >
           {dbFound ? (
             <div>
               <li>
@@ -182,8 +201,11 @@ export default function Home({ allData: { user_id, dbFound } }) {
                   </a>
                 </Link>
               </li>
-              <br></br>
-              <li>
+              <li
+                className={css`
+                  margin: 10px 0 10px 0;
+                `}
+              >
                 <Link href="/app/set_challenge_dates">
                   <a>Edit Challenge Dates</a>
                 </Link>
@@ -196,20 +218,16 @@ export default function Home({ allData: { user_id, dbFound } }) {
               </Link>
             </li>
           )}
-
-          <br></br>
           <li>
             <Link href="/app/personal_stats">
               <a>Individual Workout Details</a>
             </Link>
           </li>
-          <br></br>
           <li>
             <Link href="/app/comparison_stats">
               <a>Workout Comparison Between Users</a>
             </Link>
           </li>
-          <br></br>
         </ul>
       </main>
     </div>

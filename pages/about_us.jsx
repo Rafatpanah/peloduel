@@ -18,17 +18,9 @@ export default function Home(props) {
 
       <main
         className={css`
-          padding: 10px;
+          padding: 20px;
         `}
       >
-        <h2>About Us</h2>
-        <p
-          className={css`
-            position: relative;
-          `}
-        >
-          I started this project as a way to keep track of friendly challenges.
-        </p>
         <h2>Who am I?</h2>
         <p>
           Hi! I&apos;m Ramin Rafatpanah. I started this project as a way to keep

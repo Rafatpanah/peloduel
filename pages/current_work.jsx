@@ -18,10 +18,12 @@ export default function Home(props) {
 
       <main
         className={css`
+          display: flex;
+          flex-direction: column;
+          align-items: center;
           padding: 10px;
         `}
       >
-        <h2>TBD!</h2>
         <p
           className={css`
             position: relative;
@@ -30,6 +32,31 @@ export default function Home(props) {
           I&apos;ll keep this updated with things that are being worked and
           future items.
         </p>
+
+        <h2>Known Issues</h2>
+        <ul
+          className={css`
+            list-style-type: circle;
+          `}
+        >
+          <li>
+            Making the whole website look prettier (just learning CSS now)
+          </li>
+        </ul>
+        <h2>Future Work</h2>
+        <ul
+          className={css`
+            list-style-type: circle;
+          `}
+        >
+          <li>
+            Creating a limit for number of users shown at once on the challenge
+            page
+          </li>
+          <li>Making users to show saved between logins for a given user</li>
+          <li>Caching previous workouts for faster load times</li>
+          <li>Convert to TypeScript</li>
+        </ul>
       </main>
     </div>
   );

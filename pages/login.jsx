@@ -115,21 +115,28 @@ export default function Home() {
           text-align: center;
         `}
       >
-        <summary>Why?</summary>
-        <ul>
-          <i>
-            <li>
-              Peloton does not currently offer a way to authenticate via OAuth.
-            </li>
-            <li>
-              The unofficial API authenticates with the Peloton user
-              credentials.
-            </li>
-            <li>
-              No email addresses or passwords are stored, only used to
-              authenticate with the API.
-            </li>
-          </i>
+        <summary>Why do you need your Peloton credentials?</summary>
+        <ul
+          className={css`
+            margin: 0;
+            padding: 10px;
+            list-style-type: none;
+            & > li {
+              margin: 10px;
+              font-style: italic;
+            }
+          `}
+        >
+          <li>
+            Peloton does not currently offer a way to authenticate via OAuth.
+          </li>
+          <li>
+            The unofficial API authenticates with the Peloton user credentials.
+          </li>
+          <li>
+            No email addresses or passwords are stored, only used to
+            authenticate with the API.
+          </li>
         </ul>
       </details>
       <div>{loginFailed ? <h2>Login Failed!</h2> : null}</div>

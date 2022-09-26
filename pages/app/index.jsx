@@ -165,6 +165,12 @@ export default function Home({ allData: { user_id, dbFound } }) {
             & > li {
               margin: 10px 0 10px 0;
             }
+            & > div :first-child {
+              margin: 10px 0 20px 0;
+            }
+            & > div > li {
+              margin: 10px 0 10px 0;
+            }
           `}
         >
           {dbFound ? (

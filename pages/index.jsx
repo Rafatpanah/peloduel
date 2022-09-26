@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Head from "next/head";
 import Image from "next/image";
-import styles from "../styles/Home.module.css";
-import React, { useRef, useState, useEffect } from "react";
+import { useEffect } from "react";
 import TagManager from "react-gtm-module";
 import { css, cx } from "@emotion/css";
 
@@ -25,13 +24,15 @@ export default function Home(props) {
           align-items: center;
         `}
       >
-        <h1
+        <h2
           className={css`
             font-size: 30px;
+            padding: 20px;
+            margin: 0;
           `}
         >
-          PeloDuel
-        </h1>
+          What is PeloDuel?
+        </h2>
         <p
           className={css`
             margin: 0;
@@ -49,7 +50,7 @@ export default function Home(props) {
               padding: 10px;
             `}
           >
-            <b>Login</b>
+            <b>Login To Compete with Your Community</b>
           </a>
         </Link>
 

@@ -80,6 +80,8 @@ export default function Home() {
       });
       // const userLoginResponse = await userLogin.json();
 
+      console.log("login status:", userLogin.status);
+
       NProgress.done();
       userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
     } catch (error) {
@@ -178,6 +180,7 @@ export default function Home() {
                 ...state,
                 username: event.target.value,
               }));
+              setLoginFailed(false);
             }}
           ></input>
           <label
@@ -204,6 +207,7 @@ export default function Home() {
                 ...state,
                 password: event.target.value,
               }));
+              setLoginFailed(false);
             }}
           ></input>
           <input

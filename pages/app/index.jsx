@@ -24,6 +24,7 @@ export async function getServerSideProps(context) {
       }; sameSite=strict; expires=${new Date(0)}; max-age=-1; path=/`
     );
 
+    console.log("app side redirect because not logged in");
     return {
       redirect: {
         permanent: false,

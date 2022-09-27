@@ -15,7 +15,7 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
   const Menus = [
     { title: "Home", src: "home.png", path: "/" },
     { title: "App", src: "User.png", path: "/app" },
-    { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
+    // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
     { title: "Personal Stats", src: "Search.png", path: "/app/personal_stats" },
     { title: "Comparison", src: "Chart.png", path: "/app/comparison_stats" },
     {

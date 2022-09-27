@@ -5,21 +5,27 @@ const JWTsecret = process.env.SECRET;
 export default async function handler(req, res) {
   const { username, password, db_names } = req.body;
 
-  // authenticate a session and get my user ID
-  const { session_id, user_id } = await fetch(
-    "https://api.onepeloton.com/auth/login",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "pelotrack",
-      },
-      body: JSON.stringify({
-        username_or_email: username,
-        password: password,
-      }),
-    }
-  ).then((response) => response.json());
+  try {
+    // authenticate a session and get my user ID
+    var { session_id, user_id } = await fetch(
+      "https://api.onepeloton.com/auth/login",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": "pelotrack",
+        },
+        body: JSON.stringify({
+          username_or_email: username,
+          password: password,
+        }),
+      }
+    ).then((response) => response.json());
+  } catch (error) {
+    res
+      .status(500)
+      .json({ error: true, message: "Invalid response from Peloton API" });
+  }
 
   // const dbFound = db_names.map((db) => db.includes(user_id));
   const dbFound = db_names

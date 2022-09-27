@@ -1,9 +1,20 @@
-import { sign } from "../../../components/util_ssr";
+import { sign, verify } from "../../../components/util_ssr";
 
 const JWTsecret = process.env.SECRET;
 
 export default async function handler(req, res) {
   const { username, password, db_names } = req.body;
+
+  const jwt = req.cookies.get("JWTCookie");
+  if (jwt) {
+    try {
+      await verify({ token: jwt, secret: JWTsecret });
+    } catch (error) {
+      return res
+        .status(500)
+        .json({ error: true, message: "User is already logged in!" });
+    }
+  }
 
   if (username === undefined || password === undefined) {
     return res

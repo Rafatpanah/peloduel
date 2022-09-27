@@ -70,18 +70,25 @@ export default function Home() {
     const sendToAPI = { ...userCredentials, db_names: existingIndexedDB };
     // console.log(sendToAPI);
 
-    const userLogin = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(sendToAPI),
-    });
-    // const userLoginResponse = await userLogin.json();
+    try {
+      const userLogin = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(sendToAPI),
+      });
+      // const userLoginResponse = await userLogin.json();
 
-    NProgress.done();
+      NProgress.done();
+      userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
+    } catch (error) {
+      setLoginFailed(true);
+      NProgress.done();
+    }
 
-    userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
+    // NProgress.done();
+    // userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
   };
 
   return (

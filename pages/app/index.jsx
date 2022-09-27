@@ -73,14 +73,14 @@ export default function Home({ allData: { user_id, dbFound } }) {
       const store = db.createObjectStore("dateRange", { keyPath: "key" });
     };
     request.onsuccess = function () {
-      console.log("Database opened successfully");
+      // console.log("Database opened successfully");
       const db = request.result;
       const transaction = db.transaction("dateRange", "readwrite");
       const store = transaction.objectStore("dateRange");
 
       const idQuery = store.get(1);
       idQuery.onsuccess = function () {
-        console.log("idQuery", idQuery.result);
+        // console.log("idQuery", idQuery.result);
         setDateRange(() => ({
           start: idQuery.result.start,
           end: idQuery.result.end,

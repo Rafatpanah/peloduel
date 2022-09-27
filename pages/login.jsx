@@ -87,6 +87,7 @@ export default function Home() {
       // userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
       if (userLogin.status < 300) {
         console.log("logged in");
+        console.log("All cookies:", document.cookie);
         return router.push("/app");
         // location.href = "/app";
         console.log("somehow made it here");

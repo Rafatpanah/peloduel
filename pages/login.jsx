@@ -62,7 +62,7 @@ export default function Home() {
     NProgress.start();
     event.preventDefault();
 
-    // const existingIndexedDBPromis = await indexedDB.databases();
+    // const existingIndexedDBPromise = await indexedDB.databases();
     const existingIndexedDB = (await indexedDB.databases()).map(
       (db) => db.name
     );
@@ -81,9 +81,15 @@ export default function Home() {
       // const userLoginResponse = await userLogin.json();
 
       console.log("login status:", userLogin.status);
-
       NProgress.done();
-      userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
+      // userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
+      if (userLogin.status < 300) {
+        console.log("logged in");
+        router.push("/app/");
+      } else {
+        console.log("error in logging in");
+        setLoginFailed(true);
+      }
     } catch (error) {
       setLoginFailed(true);
       NProgress.done();

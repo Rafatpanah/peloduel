@@ -33,6 +33,8 @@ export async function getServerSideProps(context) {
 }
 
 export default function Home() {
+  console.log("log in page was rendered");
+
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });

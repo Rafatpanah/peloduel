@@ -44,6 +44,8 @@ export async function getServerSideProps(context) {
 }
 
 export default function Home({ allData: { user_id, dbFound } }) {
+  console.log("app page was rendered");
+
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });

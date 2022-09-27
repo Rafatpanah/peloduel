@@ -19,9 +19,9 @@ export default async function handler(req, res) {
 
     res.setHeader(
       "Set-Cookie",
-      `JWTCookie=${JWTtoken}; httpOnly=true; secure=${
-        process.env.NODE_ENV !== "development"
-      }; sameSite=strict; max-age=${60 * 60 * 24 * 1}; path=/`
+      `JWTCookie=${JWTtoken}; httpOnly=true; secure=${true}; sameSite=strict; max-age=${
+        60 * 60 * 24 * 1
+      }; path=/`
     );
 
     res.status(200).json({ error: false, message: "Success!" });

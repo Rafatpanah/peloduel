@@ -5,6 +5,12 @@ const JWTsecret = process.env.SECRET;
 export default async function handler(req, res) {
   const { username, password, db_names } = req.body;
 
+  if (username === undefined || password === undefined) {
+    return res
+      .status(500)
+      .json({ error: true, message: "Username and/or password not provided!" });
+  }
+
   try {
     // authenticate a session and get my user ID
     var { session_id, user_id } = await fetch(
@@ -22,7 +28,7 @@ export default async function handler(req, res) {
       }
     ).then((response) => response.json());
   } catch (error) {
-    res
+    return res
       .status(500)
       .json({ error: true, message: "Invalid response from Peloton API" });
   }
@@ -47,9 +53,9 @@ export default async function handler(req, res) {
 
     res.setHeader(
       "Set-Cookie",
-      `JWTCookie=${JWTtoken}; httpOnly=true; secure=${
-        process.env.NODE_ENV !== "development"
-      }; sameSite=strict; max-age=${60 * 60 * 24 * 1}; path=/`
+      `JWTCookie=${JWTtoken}; httpOnly=true; secure=${true}; sameSite=strict; max-age=${
+        60 * 60 * 24 * 1
+      }; path=/`
     );
 
     res.status(200).json({ error: false, message: "Success!" });

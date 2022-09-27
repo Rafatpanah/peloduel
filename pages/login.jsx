@@ -77,7 +77,7 @@ export default function Home() {
       },
       body: JSON.stringify(sendToAPI),
     });
-    const userLoginResponse = await userLogin.json();
+    // const userLoginResponse = await userLogin.json();
 
     NProgress.done();
 

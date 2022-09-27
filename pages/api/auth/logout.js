@@ -3,9 +3,9 @@
 export default async function handler(req, res) {
   res.setHeader(
     "Set-Cookie",
-    `JWTCookie=0; httpOnly=true; secure=${
-      process.env.NODE_ENV !== "development"
-    }; sameSite=strict; expires=${new Date(0)}; max-age=-1; path=/`
+    `JWTCookie=0; httpOnly=true; secure=${true}; sameSite=strict; expires=${new Date(
+      0
+    )}; max-age=-1; path=/`
   );
   res.status(200).json({ error: false, message: "Successfuly logged out!" });
 

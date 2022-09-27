@@ -85,7 +85,7 @@ export default function Home() {
       // userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
       if (userLogin.status < 300) {
         console.log("logged in");
-        router.push("/app/");
+        router.push("/app");
       } else {
         console.log("error in logging in");
         setLoginFailed(true);

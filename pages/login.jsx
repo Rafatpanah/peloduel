@@ -33,8 +33,6 @@ export async function getServerSideProps(context) {
 }
 
 export default function Home() {
-  console.log("log in page was rendered");
-
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
@@ -82,17 +80,14 @@ export default function Home() {
       });
       // const userLoginResponse = await userLogin.json();
 
-      console.log("login status:", userLogin.status);
+      // console.log("login status:", userLogin.status);
       NProgress.done();
       // userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
       if (userLogin.status < 300) {
-        console.log("logged in");
-        console.log("All cookies:", document.cookie);
-        return router.push("/app");
+        // return router.push("/app/");
+        router.reload();
         // location.href = "/app";
-        console.log("somehow made it here");
       } else {
-        console.log("error in logging in");
         setLoginFailed(true);
         return null;
       }

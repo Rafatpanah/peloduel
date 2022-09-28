@@ -16,7 +16,11 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
     { title: "Home", src: "home.png", path: "/" },
     { title: "App", src: "User.png", path: "/app" },
     // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
-    { title: "Personal Stats", src: "Search.png", path: "/app/personal_stats" },
+    {
+      title: "Personal Stats",
+      src: "Search.png",
+      path: "/app/personal_stats",
+    },
     { title: "Comparison", src: "Chart.png", path: "/app/comparison_stats" },
     {
       title: "Future Features",
@@ -30,6 +34,7 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
     <>
       <nav
         className={css`
+          display: block;
           position: fixed;
           z-index: 2;
           margin: 0;

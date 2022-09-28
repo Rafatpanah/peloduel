@@ -23,8 +23,6 @@ export async function getServerSideProps(context) {
         process.env.NODE_ENV !== "development"
       }; sameSite=strict; expires=${new Date(0)}; max-age=-1; path=/`
     );
-
-    console.log("app side redirect because not logged in");
     return {
       redirect: {
         permanent: false,
@@ -43,9 +41,7 @@ export async function getServerSideProps(context) {
   };
 }
 
-export default function Home({ allData: { user_id, dbFound } }) {
-  console.log("app page was rendered");
-
+export default function HomeApp({ allData: { user_id, dbFound } }) {
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
   });
@@ -126,7 +122,7 @@ export default function Home({ allData: { user_id, dbFound } }) {
     }).then((response) => response.json());
 
     NProgress.done();
-    console.log(userLogout);
+    // console.log(userLogout);
     userLogout.error === false
       ? router.push("/login")
       : console.log("logout failed");

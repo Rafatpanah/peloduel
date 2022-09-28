@@ -5,6 +5,12 @@ import { useEffect } from "react";
 import TagManager from "react-gtm-module";
 import { css, cx } from "@emotion/css";
 
+export async function getServerSideProps(context) {
+  return {
+    props: {}, // will be passed to the page component as props
+  };
+}
+
 export default function Home(props) {
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });

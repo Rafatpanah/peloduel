@@ -124,7 +124,8 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
     NProgress.done();
     // console.log(userLogout);
     userLogout.error === false
-      ? router.push("/login")
+      ? // ? router.push("/login")
+        router.reload()
       : console.log("logout failed");
   };
 

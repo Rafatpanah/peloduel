@@ -84,8 +84,8 @@ export default function Home() {
       NProgress.done();
       // userLogin.status < 300 ? router.push("/app/") : setLoginFailed(true);
       if (userLogin.status < 300) {
-        // return router.push("/app/");
-        router.reload();
+        router.push("/app/");
+        // router.reload();
         // location.href = "/app";
       } else {
         setLoginFailed(true);

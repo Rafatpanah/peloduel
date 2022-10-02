@@ -1,8 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { verify } from "./components/util_ssr";
 
-// https://github.com/vercel/next.js/discussions/38227
-export async function middleware(req) {
+export default async function middleware(req) {
   let routeChanged = false;
 
   const JWTsecret = process.env.SECRET;
@@ -10,15 +9,17 @@ export async function middleware(req) {
   const jwt = req.cookies.get("JWTCookie");
   const url = req.nextUrl.clone();
 
-  console.log("middleware url", url.pathname);
-
   if (req.url.includes("/app")) {
+    console.log("middleware request url", req.url);
+
     // console.log("middleware JWT", jwt);
     if (jwt === undefined) {
       console.log("jwt not there");
       url.pathname = "/login";
       routeChanged = true;
+      console.log("middleware redirect to:", url);
       return NextResponse.redirect(url);
+      // return NextResponse.rewrite(url);
     }
 
     try {
@@ -27,7 +28,9 @@ export async function middleware(req) {
     } catch (error) {
       routeChanged = routeChanged;
       url.pathname = "/login";
+      console.log("middleware redirect to:", url);
       return NextResponse.redirect(url);
+      // return NextResponse.rewrite(url);
     }
   }
 

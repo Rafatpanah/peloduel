@@ -125,7 +125,8 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
     // console.log(userLogout);
     userLogout.error === false
       ? // ? router.push("/login")
-        router.reload()
+        // router.reload()
+        router.push("/login")
       : console.log("logout failed");
   };
 

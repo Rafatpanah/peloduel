@@ -54,7 +54,11 @@ export default function Home(props) {
         <Link href="/login">
           <a
             css={css`
+              color: blue;
               padding: 10px;
+              :hover {
+                color: blueviolet;
+              }
             `}
           >
             <b>Login To Compete with Your Community</b>

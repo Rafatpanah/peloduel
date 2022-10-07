@@ -5,7 +5,6 @@ import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../../components/util";
-// import { css, cx } from "@emotion/css";
 import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
@@ -148,12 +147,18 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
           display: flex;
           flex-direction: column;
           align-items: center;
+          min-height: 80vh;
         `}
       >
         <button
           css={css`
-            margin: 20px;
-            margin-top: 50px;
+            font-size: min(4vw, 16px);
+            margin: 30px 0 10px 0;
+            padding: 10px;
+            border: 0;
+            border-radius: 5px;
+            color: white;
+            background-color: #2e6bbb;
           `}
           onClick={(event) => {
             handleSubmit(event);
@@ -171,7 +176,7 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
             & > li {
               margin: 10px 0 10px 0;
             }
-            & > div :first-child {
+            & > div :first-of-type {
               margin: 10px 0 20px 0;
             }
             & > div > li {

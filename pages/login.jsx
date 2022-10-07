@@ -6,7 +6,6 @@ import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../components/util";
-// import { css, cx } from "@emotion/css";
 import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
@@ -163,24 +162,20 @@ export default function Home() {
           css={css`
             display: block;
             text-align: center;
+            & > * {
+              padding: 5px;
+              border-radius: 10px;
+              border-width: 1px;
+              width: 300px;
+              display: block;
+              text-align: center;
+              font-size: min(4vw, 16px);
+            }
           `}
           onSubmit={handleSubmit}
         >
-          <label
-            css={css`
-              display: block;
-              text-align: center;
-            `}
-            htmlFor="username"
-          >
-            E-Mail Address
-          </label>
+          <label htmlFor="username">E-Mail Address</label>
           <input
-            css={css`
-              display: block;
-              text-align: center;
-              width: 300px;
-            `}
             type="text"
             id="username"
             name="username"
@@ -192,21 +187,8 @@ export default function Home() {
               setLoginFailed(false);
             }}
           ></input>
-          <label
-            css={css`
-              display: block;
-              text-align: center;
-            `}
-            htmlFor="password"
-          >
-            Password
-          </label>
+          <label htmlFor="password">Password</label>
           <input
-            css={css`
-              display: block;
-              text-align: center;
-              width: 300px;
-            `}
             type="password"
             id="password"
             name="password"
@@ -221,11 +203,12 @@ export default function Home() {
           ></input>
           <input
             css={css`
-              display: block;
-              margin: 10px 0 10px 0;
+              margin: 30px 0 10px 0;
+              color: white;
+              background-color: #2e6bbb;
             `}
             type="submit"
-            value="Submit"
+            value="Login"
           ></input>
         </form>
       </div>

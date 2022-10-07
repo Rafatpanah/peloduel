@@ -1,15 +1,18 @@
 import { useState } from "react";
 import SideNavBar from "./SideNavBar";
-import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 import Image from "next/image";
 
 export default function Layout({ children }) {
   const [sideBarOpen, setSideBarOpen] = useState(false);
 
+  // get menu items from _app.js
+  const menus = children.props.menus;
+
   return (
     <>
       <header
-        className={css`
+        css={css`
           display: flex;
           position: fixed;
           top: 0;
@@ -24,7 +27,7 @@ export default function Layout({ children }) {
         `}
       >
         <div
-          className={css`
+          css={css`
             position: fixed;
             margin: 0;
             top: 5px;
@@ -42,9 +45,9 @@ export default function Layout({ children }) {
         </div>
         PeloDuel
       </header>
-      <SideNavBar {...{ sideBarOpen, setSideBarOpen }} />
+      <SideNavBar {...{ menus, sideBarOpen, setSideBarOpen }} />
       <main
-        className={css`
+        css={css`
           padding-top: 50px;
           &::after {
             position: fixed;
@@ -65,7 +68,7 @@ export default function Layout({ children }) {
         {children}
       </main>
       <footer
-        className={css`
+        css={css`
           display: flex;
           align-content: center;
           font-size: 20px;

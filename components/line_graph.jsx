@@ -1,7 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
-import styles from "../styles/Home.module.css";
 import * as d3 from "d3";
 import { indexToColor, stringToColor } from "./util";
+import { css } from "@emotion/react";
 // import Bananas from "./line_graph_multipath";
 
 export default function LineGraph({
@@ -153,7 +153,12 @@ export default function LineGraph({
   }
 
   return (
-    <div className={styles.lineGraphSmall}>
+    <div
+      css={css`
+        margin: 0 auto;
+        width: min(1000px, 90%);
+      `}
+    >
       <svg
         ref={svgRef}
         viewBox={`0 0 ${width + margin.left + margin.right} ${

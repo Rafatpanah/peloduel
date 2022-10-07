@@ -1,13 +1,12 @@
 import Head from "next/head";
 import Image from "next/image";
-import styles from "../../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
-import crypto from "crypto";
 import Link from "next/link";
 import TagManager from "react-gtm-module";
 import LineGraph from "../../components/line_graph";
 import NProgress from "nprogress";
 import { indexToColor, stringToColor, verify } from "../../components/util";
+import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
   /*----- Set Date Range of Interest -----*/
@@ -621,174 +620,211 @@ export default function Home({
   // console.log("totalSummariesRef.current: ", totalSummariesRef.current);
 
   return (
-    <div className={styles.container}>
+    <div>
       <Head>
         <title>Comparison</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main className={styles.main}>
-        <div>
-          <h1 className={styles.title}>PeloDuel</h1>
-          <p className={styles.description2}>
-            Compare a workout to a friend or to your previous workouts!
-          </p>
-
-          <br></br>
-          <div className={styles.description2}>
-            <Link href="/app">
-              <a>Home</a>
-            </Link>
-          </div>
+      <main
+        css={css`
+          display: flex;
+          flex-direction: column;
+          text-align: center;
+          align-content: center;
+        `}
+      >
+        <p
+          css={css`
+            font-size: min(5vw, 20px);
+          `}
+        >
+          Compare a workout to a friend or to your previous workouts!
+        </p>
+        <div
+          css={css`
+            padding: 20px;
+          `}
+        >
+          <Link href="/app">
+            <a
+              css={css`
+                font-size: min(4vw, 16px);
+                color: blue;
+              `}
+            >
+              Home
+            </a>
+          </Link>
         </div>
-        <br></br>
-        <label>Fitness Discipline</label>
-        <select
-          className={styles.dropDown}
-          name="fitnessDiscipline"
-          onChange={(event) => {
-            handleFitnessDisciplineSelect({ event });
-          }}
-          value={selectedFitnessDiscipline ?? ""}
+        <div
+          css={css`
+            border: solid;
+            border-radius: 15px;
+            border-width: 2px;
+            padding: 10px;
+            width: min(90%, 600px);
+            margin: 0 auto;
+            & > * {
+              display: block;
+              align-content: center;
+              text-align: center;
+              font-size: min(4vw, 16px);
+              margin: 0 auto;
+              padding: 5px 0 0 0;
+              width: min(90%, 500px);
+            }
+            & > :last-of-type {
+              margin-bottom: 10px;
+            }
+          `}
         >
-          <option value="" disabled={true}>
-            Select Fitness Discipline
-          </option>
-
-          {plotMetrics.map((metric, index) => (
-            <option key={index} value={index}>
-              {metric.fitness_discipline}
+          <label>Fitness Discipline</label>
+          <select
+            name="fitnessDiscipline"
+            onChange={(event) => {
+              handleFitnessDisciplineSelect({ event });
+            }}
+            value={selectedFitnessDiscipline ?? ""}
+          >
+            <option value="" disabled={true}>
+              Select Fitness Discipline
             </option>
-          ))}
-        </select>
-        <br></br>
 
-        <label>User 1</label>
-        <select
-          className={styles.dropDown}
-          name="user1"
-          onChange={(event) => {
-            handleUserSelect({ event: event.target.value, userNumber: 0 });
-          }}
-          value={selectedUser[0].user_index ?? ""}
-        >
-          <option value="" disabled={true}>
-            Select User 1
-          </option>
-          {userInfo.map((user, index) => (
-            <option key={index} value={index}>
-              {user.username}
+            {plotMetrics.map((metric, index) => (
+              <option key={index} value={index}>
+                {metric.fitness_discipline}
+              </option>
+            ))}
+          </select>
+          <label>User 1</label>
+          <select
+            name="user1"
+            onChange={(event) => {
+              handleUserSelect({ event: event.target.value, userNumber: 0 });
+            }}
+            value={selectedUser[0].user_index ?? ""}
+          >
+            <option value="" disabled={true}>
+              Select User 1
             </option>
-          ))}
-        </select>
-        <br></br>
-        <label>User 2</label>
-        <select
-          className={styles.dropDown}
-          name="user2"
-          onChange={(event) => {
-            handleUserSelect({ event: event.target.value, userNumber: 1 });
-          }}
-          value={selectedUser[1].user_index ?? ""}
-        >
-          <option value="" disabled={true}>
-            Select User 2
-          </option>
-          {userInfo.map((user, index) => (
-            <option key={index} value={index}>
-              {user.username}
+            {userInfo.map((user, index) => (
+              <option key={index} value={index}>
+                {user.username}
+              </option>
+            ))}
+          </select>
+          <label>User 2</label>
+          <select
+            name="user2"
+            onChange={(event) => {
+              handleUserSelect({ event: event.target.value, userNumber: 1 });
+            }}
+            value={selectedUser[1].user_index ?? ""}
+          >
+            <option value="" disabled={true}>
+              Select User 2
             </option>
-          ))}
-        </select>
+            {userInfo.map((user, index) => (
+              <option key={index} value={index}>
+                {user.username}
+              </option>
+            ))}
+          </select>
 
-        <br></br>
+          <label>Workout 1</label>
+          <select
+            name="workout1"
+            onChange={(event) => {
+              handleWorkoutToggle({
+                workoutSelected: event.target.value,
+                userNumber: 0,
+              });
+            }}
+            value={workoutToDisplay[0].workout_index ?? ""}
+          >
+            {selectedUser[0].user_index == null
+              ? null
+              : workoutList[selectedUser[0].user_index]
+                  .filter(
+                    (singleWorkout) =>
+                      singleWorkout.fitness_discipline ===
+                      plotMetrics[selectedFitnessDiscipline].fitness_discipline
+                  )
+                  .map((singleWorkout, index) => (
+                    <option key={index} value={index}>
+                      {new Date(singleWorkout.created_at * 1000).toLocaleString(
+                        "en-US",
+                        {
+                          // dateStyle: "short",
+                          // timeStyle: "short",
+                          // hourCycle: "h24",
+                          month: "numeric",
+                          day: "numeric",
+                          timeZone: "America/New_York",
+                        }
+                      ) +
+                        " | " +
+                        singleWorkout.ride.title}
+                    </option>
+                  ))}
+          </select>
 
-        <label>Workout 1</label>
-        <select
-          className={styles.dropDown}
-          name="workout1"
-          onChange={(event) => {
-            handleWorkoutToggle({
-              workoutSelected: event.target.value,
-              userNumber: 0,
-            });
-          }}
-          value={workoutToDisplay[0].workout_index ?? ""}
-        >
-          {selectedUser[0].user_index == null
-            ? null
-            : workoutList[selectedUser[0].user_index]
-                .filter(
-                  (singleWorkout) =>
-                    singleWorkout.fitness_discipline ===
-                    plotMetrics[selectedFitnessDiscipline].fitness_discipline
-                )
-                .map((singleWorkout, index) => (
-                  <option key={index} value={index}>
-                    {new Date(singleWorkout.created_at * 1000).toLocaleString(
-                      "en-US",
-                      {
-                        // dateStyle: "short",
-                        // timeStyle: "short",
-                        // hourCycle: "h24",
-                        month: "numeric",
-                        day: "numeric",
-                        timeZone: "America/New_York",
-                      }
-                    ) +
-                      " | " +
-                      singleWorkout.ride.title}
-                  </option>
-                ))}
-        </select>
+          <label>Workout 2</label>
+          <select
+            name="workout2"
+            onChange={(event) => {
+              handleWorkoutToggle({
+                workoutSelected: event.target.value,
+                userNumber: 1,
+              });
+            }}
+            value={workoutToDisplay[1].workout_index ?? ""}
+          >
+            {selectedUser[1].user_index == null
+              ? null
+              : workoutList[selectedUser[1].user_index]
+                  .filter(
+                    (singleWorkout) =>
+                      singleWorkout.fitness_discipline ===
+                      plotMetrics[selectedFitnessDiscipline].fitness_discipline
+                  )
+                  .map((singleWorkout, index) => (
+                    <option key={index} value={index}>
+                      {new Date(singleWorkout.created_at * 1000).toLocaleString(
+                        "en-US",
+                        {
+                          // dateStyle: "short",
+                          // timeStyle: "short",
+                          // hourCycle: "h24",
+                          month: "numeric",
+                          day: "numeric",
+                          timeZone: "America/New_York",
+                        }
+                      ) +
+                        " | " +
+                        singleWorkout.ride.title}
+                    </option>
+                  ))}
+          </select>
+        </div>
 
-        <br></br>
-
-        <label>Workout 2</label>
-        <select
-          className={styles.dropDown}
-          name="workout2"
-          onChange={(event) => {
-            handleWorkoutToggle({
-              workoutSelected: event.target.value,
-              userNumber: 1,
-            });
-          }}
-          value={workoutToDisplay[1].workout_index ?? ""}
-        >
-          {selectedUser[1].user_index == null
-            ? null
-            : workoutList[selectedUser[1].user_index]
-                .filter(
-                  (singleWorkout) =>
-                    singleWorkout.fitness_discipline ===
-                    plotMetrics[selectedFitnessDiscipline].fitness_discipline
-                )
-                .map((singleWorkout, index) => (
-                  <option key={index} value={index}>
-                    {new Date(singleWorkout.created_at * 1000).toLocaleString(
-                      "en-US",
-                      {
-                        // dateStyle: "short",
-                        // timeStyle: "short",
-                        // hourCycle: "h24",
-                        month: "numeric",
-                        day: "numeric",
-                        timeZone: "America/New_York",
-                      }
-                    ) +
-                      " | " +
-                      singleWorkout.ride.title}
-                  </option>
-                ))}
-        </select>
-
-        <br></br>
-        <br></br>
-
-        <div className={styles.box}>
-          <table className={styles.card}>
+        <div>
+          <table
+            css={css`
+              font-size: min(16px, 2.3vw);
+              border: solid;
+              border-radius: 15px;
+              border-width: 2px;
+              padding: 10px;
+              width: min(90%, 600px);
+              margin: 20px auto;
+              & > :is(thead, tbody) tr:nth-of-type(2n) {
+                background-color: rgba(0, 0, 0, 0.08);
+              }
+            `}
+          >
             <thead>
               <tr>
                 <th>User</th>
@@ -837,9 +873,6 @@ export default function Home({
             </tbody>
           </table>
         </div>
-
-        <br></br>
-        <br></br>
 
         {lineChartDataRef.current?.map((currMetric, metric_index) => (
           <LineGraph

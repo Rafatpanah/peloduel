@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 
-export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
+export default function SideNavBar({ menus, sideBarOpen, setSideBarOpen }) {
   // const Menus = [
   //   { title: "Dashboard", src: "Chart_fill", path: "/" },
   //   { title: "Inbox", src: "Chat", path: "/" },
@@ -12,28 +12,29 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
   //   { title: "Files ", src: "Folder", path: "/" },
   //   { title: "Setting", src: "Setting", path: "/" },
   // ];
-  const Menus = [
-    { title: "Home", src: "home.png", path: "/" },
-    { title: "App", src: "User.png", path: "/app" },
-    // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
-    {
-      title: "Personal Stats",
-      src: "Search.png",
-      path: "/app/personal_stats",
-    },
-    { title: "Comparison", src: "Chart.png", path: "/app/comparison_stats" },
-    {
-      title: "Future Features",
-      src: "under_construction.png",
-      path: "/current_work",
-    },
-    { title: "About Us", src: "about_us.png", path: "/about_us" },
-  ];
+
+  // const menus = [
+  //   { title: "Home", src: "home.png", path: "/" },
+  //   { title: "App", src: "User.png", path: "/app" },
+  //   // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
+  //   {
+  //     title: "Personal Stats",
+  //     src: "Search.png",
+  //     path: "/app/personal_stats",
+  //   },
+  //   { title: "Comparison", src: "Chart.png", path: "/app/comparison_stats" },
+  //   {
+  //     title: "Future Features",
+  //     src: "under_construction.png",
+  //     path: "/current_work",
+  //   },
+  //   { title: "About Us", src: "about_us.png", path: "/about_us" },
+  // ];
 
   return (
     <>
       <nav
-        className={css`
+        css={css`
           display: block;
           position: fixed;
           z-index: 2;
@@ -52,16 +53,16 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
         `}
       >
         <ul
-          className={css`
+          css={css`
             position: relative;
             margin: 0;
             padding: 20px;
             list-style-type: none;
           `}
         >
-          {Menus.map((menu, index) => (
+          {menus.map((menu, index) => (
             <li
-              className={css`
+              css={css`
                 &:hover {
                   background-color: gray;
                 }
@@ -71,7 +72,7 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
               <Link href={menu.path}>
                 <a onClick={() => setSideBarOpen(false)}>
                   <img
-                    className={css`
+                    css={css`
                       padding: 10px;
                       vertical-align: middle;
                       height: 40px;
@@ -80,7 +81,7 @@ export default function SideNavBar({ sideBarOpen, setSideBarOpen }) {
                   />
                   {sideBarOpen ? (
                     <span
-                      className={css`
+                      css={css`
                         padding: 10px;
                         font-size: 20px;
                         color: aliceblue;

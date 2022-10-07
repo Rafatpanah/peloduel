@@ -7,7 +7,9 @@ export default async function handler(req, res) {
       0
     )}; max-age=-1; path=/`
   );
-  res.status(200).json({ error: false, message: "Successfuly logged out!" });
+  return res
+    .status(200)
+    .json({ error: false, message: "Successfuly logged out!" });
 
   // const JWTCookie = req.cookies.JWTCookie;
   // console.log("cookies", req.cookies);

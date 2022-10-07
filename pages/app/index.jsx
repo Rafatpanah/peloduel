@@ -115,21 +115,26 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
     NProgress.start();
     event.preventDefault();
 
-    const userLogout = await fetch("/api/auth/logout", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: null,
-    }).then((response) => response.json());
+    try {
+      const userLogout = await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: null,
+      });
+      // const userLogoutResponse = await userLogout.json();
 
-    NProgress.done();
-    // console.log(userLogout);
-    userLogout.error === false
-      ? // ? router.push("/login")
-        // router.reload()
-        router.push("/login")
-      : console.log("logout failed");
+      NProgress.done();
+      if (userLogout.status < 300) {
+        router.push("/login");
+      } else {
+        console.log("logout failed");
+      }
+    } catch (error) {
+      console.log("logout failed");
+      NProgress.done();
+    }
   };
 
   return (

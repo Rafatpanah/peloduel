@@ -61,7 +61,6 @@ export default function Layout({ children }) {
           }
         `}
         onClick={() => setSideBarOpen(false)}
-        ont
       >
         {children}
       </main>

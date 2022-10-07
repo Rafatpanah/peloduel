@@ -1,9 +1,12 @@
+/** @jsxImportSource @emotion/react */
+
 import Link from "next/link";
 import Head from "next/head";
 import Image from "next/image";
 import { useEffect } from "react";
 import TagManager from "react-gtm-module";
-import { css, cx } from "@emotion/css";
+// import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
   return {
@@ -24,14 +27,14 @@ export default function Home(props) {
       </Head>
 
       <main
-        className={css`
+        css={css`
           display: flex;
           flex-direction: column;
           align-items: center;
         `}
       >
         <h2
-          className={css`
+          css={css`
             font-size: 30px;
             padding: 20px;
             margin: 0;
@@ -40,7 +43,7 @@ export default function Home(props) {
           What is PeloDuel?
         </h2>
         <p
-          className={css`
+          css={css`
             margin: 0;
             padding: 10px;
             line-height: 1.5;
@@ -52,7 +55,7 @@ export default function Home(props) {
         </p>
         <Link href="/login">
           <a
-            className={css`
+            css={css`
               padding: 10px;
             `}
           >
@@ -61,7 +64,7 @@ export default function Home(props) {
         </Link>
 
         <p
-          className={css`
+          css={css`
             font-size: 20px;
             text-align: center;
             margin: 0;
@@ -72,7 +75,7 @@ export default function Home(props) {
           Features
         </p>
         <ul
-          className={css`
+          css={css`
             list-style-type: circle;
           `}
         >
@@ -87,7 +90,7 @@ export default function Home(props) {
           </li>
         </ul>
         <p
-          className={css`
+          css={css`
             font-size: 18px;
             text-align: center;
             margin: 0;
@@ -105,7 +108,7 @@ export default function Home(props) {
         />
 
         <p
-          className={css`
+          css={css`
             font-size: 18px;
             text-align: center;
             margin: 0;

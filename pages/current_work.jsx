@@ -1,7 +1,10 @@
+/** @jsxImportSource @emotion/react */
+
 import Head from "next/head";
 import Image from "next/image";
 import { useEffect } from "react";
-import { css, cx } from "@emotion/css";
+// import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 import TagManager from "react-gtm-module";
 
 export default function Home(props) {
@@ -17,7 +20,7 @@ export default function Home(props) {
       </Head>
 
       <main
-        className={css`
+        css={css`
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -25,7 +28,7 @@ export default function Home(props) {
         `}
       >
         <p
-          className={css`
+          css={css`
             position: relative;
           `}
         >
@@ -35,7 +38,7 @@ export default function Home(props) {
 
         <h2>Known Issues</h2>
         <ul
-          className={css`
+          css={css`
             list-style-type: circle;
           `}
         >
@@ -45,7 +48,7 @@ export default function Home(props) {
         </ul>
         <h2>Future Work</h2>
         <ul
-          className={css`
+          css={css`
             list-style-type: circle;
           `}
         >

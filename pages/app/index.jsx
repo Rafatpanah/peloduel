@@ -1,12 +1,14 @@
+/** @jsxImportSource @emotion/react */
+
 import Link from "next/link";
 import Head from "next/head";
-import styles from "../../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
 import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../../components/util";
-import { css, cx } from "@emotion/css";
+// import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
   const JWTsecret = process.env.SECRET;
@@ -139,14 +141,14 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
       </Head>
 
       <main
-        className={css`
+        css={css`
           display: flex;
           flex-direction: column;
           align-items: center;
         `}
       >
         <button
-          className={css`
+          css={css`
             margin: 20px;
             margin-top: 50px;
           `}
@@ -157,7 +159,7 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
           Logout
         </button>
         <ul
-          className={css`
+          css={css`
             display: flex;
             flex-direction: column;
             /* align-items: center; */
@@ -209,7 +211,7 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
                 </Link>
               </li>
               <li
-                className={css`
+                css={css`
                   margin: 10px 0 10px 0;
                 `}
               >

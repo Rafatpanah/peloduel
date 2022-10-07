@@ -1,8 +1,11 @@
+/** @jsxImportSource @emotion/react */
+
 import Head from "next/head";
 import Image from "next/image";
 import { useEffect } from "react";
-import { css, cx } from "@emotion/css";
 import TagManager from "react-gtm-module";
+// import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 
 export default function Home(props) {
   useEffect(() => {
@@ -17,7 +20,7 @@ export default function Home(props) {
       </Head>
 
       <main
-        className={css`
+        css={css`
           padding: 20px;
         `}
       >

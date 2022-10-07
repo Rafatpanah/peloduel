@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/react */
+
 import Head from "next/head";
 import Image from "next/image";
 import React, { useRef, useState, useEffect } from "react";
@@ -6,7 +8,8 @@ import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../components/util";
-import { css, cx } from "@emotion/css";
+// import { css, cx } from "@emotion/css";
+import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
   const JWTsecret = process.env.SECRET;
@@ -103,7 +106,7 @@ export default function Home() {
 
   return (
     <main
-      className={css`
+      css={css`
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -117,7 +120,7 @@ export default function Home() {
       </Head>
 
       <p
-        className={css`
+        css={css`
           display: flex;
           margin-top: 50px;
         `}
@@ -125,7 +128,7 @@ export default function Home() {
         Log in with your Peloton account.
       </p>
       <details
-        className={css`
+        css={css`
           padding: 5px;
           padding-bottom: 40px;
           width: 90%;
@@ -134,7 +137,7 @@ export default function Home() {
       >
         <summary>Why do you need your Peloton credentials?</summary>
         <ul
-          className={css`
+          css={css`
             margin: 0;
             padding: 10px;
             list-style-type: none;
@@ -159,14 +162,14 @@ export default function Home() {
       <div>{loginFailed ? <h2>Login Failed!</h2> : null}</div>
       <div>
         <form
-          className={css`
+          css={css`
             display: block;
             text-align: center;
           `}
           onSubmit={handleSubmit}
         >
           <label
-            className={css`
+            css={css`
               display: block;
               text-align: center;
             `}
@@ -175,7 +178,7 @@ export default function Home() {
             E-Mail Address
           </label>
           <input
-            className={css`
+            css={css`
               display: block;
               text-align: center;
               width: 300px;
@@ -192,7 +195,7 @@ export default function Home() {
             }}
           ></input>
           <label
-            className={css`
+            css={css`
               display: block;
               text-align: center;
             `}
@@ -201,7 +204,7 @@ export default function Home() {
             Password
           </label>
           <input
-            className={css`
+            css={css`
               display: block;
               text-align: center;
               width: 300px;
@@ -219,7 +222,7 @@ export default function Home() {
             }}
           ></input>
           <input
-            className={css`
+            css={css`
               display: block;
               margin: 10px 0 10px 0;
             `}

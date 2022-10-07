@@ -1,5 +1,3 @@
-/** @jsxImportSource @emotion/react */
-
 import Head from "next/head";
 import Image from "next/image";
 import React, { useRef, useState, useEffect } from "react";

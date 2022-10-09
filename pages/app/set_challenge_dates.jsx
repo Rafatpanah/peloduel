@@ -1,12 +1,12 @@
 import Head from "next/head";
 import Image from "next/image";
-import styles from "../../styles/Home.module.css";
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import TagManager from "react-gtm-module";
 import NProgress from "nprogress";
 import { useRouter } from "next/router";
 import { verify } from "../../components/util";
+import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
   const JWTsecret = process.env.SECRET;
@@ -130,7 +130,7 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
       }
     };
     request.onsuccess = function () {
-      console.log("Database opened successfully");
+      // console.log("Database opened successfully");
       const db = request.result;
       const transaction = db.transaction("dateRange", "readwrite");
       const store = transaction.objectStore("dateRange");
@@ -154,14 +154,14 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
       const store = db.createObjectStore("dateRange", { keyPath: "key" });
     };
     request.onsuccess = function () {
-      console.log("Database opened successfully");
+      // console.log("Database opened successfully");
       const db = request.result;
       const transaction = db.transaction("dateRange", "readwrite");
       const store = transaction.objectStore("dateRange");
 
       const idQuery = store.get(1);
       idQuery.onsuccess = function () {
-        console.log("idQuery", idQuery.result);
+        // console.log("idQuery", idQuery.result);
         setDateRange(() => ({
           start: idQuery.result.start,
           end: idQuery.result.end,
@@ -187,30 +187,42 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
   };
 
   return (
-    <div className={styles.container}>
+    <div>
       <Head>
         <title>Set Challenge Dates</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main className={styles.main}>
-        <h1 className={styles.title}>PeloDuel</h1>
+      <main
+        css={css`
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          min-height: 80vh;
+          text-align: center;
+          padding: 20px;
+        `}
+      >
         <Link href="/app">
           <a>Home</a>
         </Link>
-        <p className={styles.description}>
-          Set the date range for your challenege
-        </p>
+        <p>Set the date range for your challenege</p>
 
         {/* need to add validation to date ranges */}
-        <div className={styles.description3}>
-          <form onSubmit={handleSubmit}>
+        <div>
+          <form
+            css={css`
+              & > div {
+                padding: 10px;
+              }
+            `}
+            onSubmit={handleSubmit}
+          >
             <div>
               <label>
                 Start Date:&nbsp;
                 <input
-                  className={styles.datePicker}
                   type="date"
                   value={
                     dateRange.start ? formatDate(dateRange.start * 1000) : ""
@@ -230,7 +242,6 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
               <label>
                 End Date:&nbsp;
                 <input
-                  className={styles.datePicker}
                   type="date"
                   value={dateRange.end ? formatDate(dateRange.end * 1000) : ""}
                   onChange={(event) => {
@@ -245,7 +256,23 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
               </label>
             </div>
             <div>
-              <input type="submit" value="Submit"></input>
+              <input
+                css={css`
+                  margin: 10px;
+                  color: white;
+                  background-color: #2e6bbb;
+                  font-size: min(4vw, 16px);
+                  padding: 10px;
+                  border: solid;
+                  border-radius: 10px;
+                  border-width: 1px;
+                  :hover {
+                    background-color: darkblue;
+                  }
+                `}
+                type="submit"
+                value="Submit"
+              ></input>
             </div>
           </form>
         </div>

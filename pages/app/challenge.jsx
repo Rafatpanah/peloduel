@@ -1,6 +1,5 @@
 import Head from "next/head";
 import Image from "next/image";
-import styles from "../../styles/Home.module.css";
 import * as d3 from "d3";
 import React, { useRef, useState, useEffect } from "react";
 import Link from "next/link";
@@ -11,6 +10,7 @@ import {
   verify,
   capitalizeFirstLetter,
 } from "../../components/util";
+import { css } from "@emotion/react";
 
 export async function getServerSideProps(context) {
   const { start, end } = context.query;
@@ -1149,34 +1149,57 @@ export default function Home({
   }, [ratio]);
 
   return (
-    <div className={styles.container}>
+    <div>
       <Head>
         <title>User Challenge</title>
         <meta name="description" content="Track Peloton Stats" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
 
-      <main className={styles.main}>
-        <h1 className={styles.title}>PeloDuel</h1>
-        <br></br>
-        <Link href="/app">
-          <a>Home</a>
-        </Link>
-        <p className={styles.description}>
-          <i>
-            The friends that you are following will automatically be added here.
-            You can remove any individual from the summary via the toggle below.
-            Set a competition date range and may the best competitor win!
-          </i>
-          <br></br>
-          <br></br>
-          <Link href="/app/set_challenge_dates">
-            <a>Edit Challenge Dates</a>
-          </Link>
-          <br></br>
+      <main
+        css={css`
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          min-height: 80vh;
+          text-align: center;
+          padding: 20px;
+        `}
+      >
+        <p
+          css={css`
+            font-style: italic;
+            font-size: min(5vw, 20px);
+            padding: 20px;
+          `}
+        >
+          The friends that you are following will automatically be added here.
+          You can remove any individual from the summary via the toggle below.
+          Set a competition date range and may the best competitor win!
         </p>
         <div>
-          <p className={styles.description3}>
+          <Link href="/app/set_challenge_dates">
+            <a
+              css={css`
+                font-size: min(3vw, 16px);
+              `}
+            >
+              Edit Challenge Dates
+            </a>
+          </Link>
+        </div>
+        <div
+          css={css`
+            & > p {
+              margin: 10px;
+            }
+          `}
+        >
+          <p
+            css={css`
+              font-size: min(3vw, 16px);
+            `}
+          >
             {new Date(dateRangeForChallenge.start * 1000).toLocaleString(
               "en-US",
               {
@@ -1197,11 +1220,24 @@ export default function Home({
               }
             )}
           </p>
-          <p className={styles.description2}>
-            {dateDelta.start} days elapsed | {dateDelta.end} days remaining
+          <p
+            css={css`
+              font-size: min(4vw, 20px);
+            `}
+          >
+            <b>
+              {dateDelta.start} days elapsed |{" "}
+              {dateDelta.end < 0
+                ? `ended ${Math.abs(dateDelta.end)} days ago`
+                : `${dateDelta.end} days remaining`}
+            </b>
           </p>
 
-          <p className={styles.description3}>
+          <p
+            css={css`
+              font-size: min(2.5vw, 12px);
+            `}
+          >
             Last Updated:{" "}
             {new Date(dateRangeForChallenge.curr * 1000).toLocaleString(
               "en-US",
@@ -1215,14 +1251,60 @@ export default function Home({
           </p>
         </div>
 
-        <br></br>
-        <br></br>
-        <div className={styles.box}>
-          <label className={styles.description2}>Select Users to Display</label>
+        <div
+          css={css`
+            border: solid;
+            border-radius: 15px;
+            padding: 10px;
+            margin: 10px;
+            font-size: min(4vw, 16px);
+          `}
+        >
+          <label>Select Users to Display</label>
           <form>
-            <div>
+            <div
+              css={css`
+                & > input {
+                  appearance: none;
+                  background-color: transparent;
+                  border: 2px solid #1a1a1a;
+                  border-radius: 15px;
+                  box-sizing: border-box;
+                  color: #3b3b3b;
+                  cursor: pointer;
+                  display: inline-block;
+                  font-family: Roobert, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Helvetica, Arial, sans-serif,
+                    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+                  font-size: min(2.3vw, 16px);
+                  font-weight: 600;
+                  line-height: normal;
+                  margin: 5px;
+                  min-height: min(6vw, 30px);
+                  min-width: 0;
+                  outline: none;
+                  padding: min(1vw, 10px);
+                  text-align: center;
+                  text-decoration: none;
+                  transition: all 300ms cubic-bezier(0.23, 1, 0.32, 1);
+                  user-select: none;
+                  -webkit-user-select: none;
+                  touch-action: manipulation;
+                  will-change: transform;
+                  :hover {
+                    color: #fff;
+                    background-color: #1a1a1a;
+                    box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+                    transform: translateY(-2px);
+                  }
+                  :active {
+                    box-shadow: none;
+                    transform: translateY(0);
+                  }
+                }
+              `}
+            >
               <input
-                className={styles.toggleButton}
                 type="button"
                 value="Unselect All"
                 onClick={(event) =>
@@ -1231,9 +1313,7 @@ export default function Home({
                   })
                 }
               ></input>
-              &nbsp;&nbsp;
               <input
-                className={styles.toggleButton}
                 type="button"
                 value="Select All"
                 onClick={(event) =>
@@ -1244,8 +1324,58 @@ export default function Home({
               ></input>
             </div>
             {userInfo.map((user, user_index) => (
-              <div key={user.username}>
-                <label className={styles.checkbox}>
+              <div
+                key={user.username}
+                css={css`
+                  & > label > input {
+                    display: inline-block;
+                    vertical-align: middle;
+                    margin: 2px;
+                    width: 1.5rem;
+                    height: 1.5rem;
+                    color: dodgerblue;
+                    vertical-align: middle;
+                    -webkit-appearance: none;
+                    background: none;
+                    border: 0;
+                    outline: 0;
+                    flex-grow: 0;
+                    border-radius: 50%;
+                    background-color: #ffffff;
+                    transition: background 300ms;
+                    cursor: pointer;
+                    ::before {
+                      content: "";
+                      color: transparent;
+                      display: block;
+                      width: inherit;
+                      height: inherit;
+                      border-radius: inherit;
+                      border: 0;
+                      background-color: transparent;
+                      background-size: contain;
+                      box-shadow: inset 0 0 0 1px #ccd3d8;
+                    }
+                    :checked {
+                      background-color: currentcolor;
+                    }
+                    :checked::before {
+                      box-shadow: none;
+                      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E %3Cpath d='M15.88 8.29L10 14.17l-1.88-1.88a.996.996 0 1 0-1.41 1.41l2.59 2.59c.39.39 1.02.39 1.41 0L17.3 9.7a.996.996 0 0 0 0-1.41c-.39-.39-1.03-.39-1.42 0z' fill='%23fff'/%3E %3C/svg%3E");
+                    }
+                  }
+                  & > label > div {
+                    display: inline-block;
+                    vertical-align: middle;
+                    margin: auto 0 auto 10px;
+                    & > * {
+                      position: relative;
+                      margin: auto;
+                    }
+                  }
+                `}
+              >
+                <label>
                   <input
                     id={user.username}
                     type="checkbox"
@@ -1257,24 +1387,46 @@ export default function Home({
                       })
                     }
                   ></input>
-                  {user.username}&nbsp;&nbsp;&nbsp;&nbsp;
-                  <Image
-                    src={user.image_url}
-                    alt={user.username}
-                    width={35}
-                    height={35}
-                  />
+                  {user.username}
+                  <div>
+                    <Image
+                      src={user.image_url}
+                      alt={user.username}
+                      width={35}
+                      height={35}
+                      margin={10}
+                    />
+                  </div>
                 </label>
               </div>
             ))}
           </form>
         </div>
-        <br></br>
 
-        <div className={styles.box}>
-          <div className={styles.grid2}>
-            <table className={styles.card2}>
-              <caption className={styles.description2}>
+        <div>
+          <div>
+            <table
+              css={css`
+                font-size: min(16px, 2.3vw);
+                border: solid;
+                border-radius: 15px;
+                border-width: 2px;
+                padding: 10px;
+                width: min(90%, 600px);
+                margin: 20px auto;
+                & > tbody > tr > td {
+                  padding: 8px;
+                }
+                & > :is(thead, tbody) tr:nth-of-type(2n) {
+                  background-color: rgba(0, 0, 0, 0.08);
+                }
+              `}
+            >
+              <caption
+                css={css`
+                  padding: 10px;
+                `}
+              >
                 <b>Challenge Deltas / Leaders</b>
               </caption>
               <thead>
@@ -1309,17 +1461,56 @@ export default function Home({
           </div>
         </div>
 
-        <br></br>
-        <br></br>
-        <br></br>
-        <div>
+        <div
+          css={css`
+            margin: 30px 0 5px 0;
+          `}
+        >
           {summaryCategories.map((category, index) => (
             <button
-              className={
-                barChartData.plot_key === index
-                  ? styles.buttonDarkSelected
-                  : styles.buttonDark
-              }
+              css={css`
+                appearance: none;
+                background-color: ${barChartData.plot_key === index
+                  ? `#1a1a1a`
+                  : `transparent`};
+                border: 2px solid #1a1a1a;
+                border-radius: 15px;
+                box-sizing: border-box;
+                color: ${barChartData.plot_key === index ? `#fff` : `#3b3b3b`};
+                cursor: pointer;
+                display: inline-block;
+                font-family: Roobert, -apple-system, BlinkMacSystemFont,
+                  "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji",
+                  "Segoe UI Emoji", "Segoe UI Symbol";
+                font-size: min(2.3vw, 16px);
+                font-weight: 600;
+                line-height: normal;
+                margin: 0;
+                min-height: min(6vw, 30px);
+                min-width: 0;
+                outline: none;
+                padding: min(1vw, 10px);
+                text-align: center;
+                text-decoration: none;
+                transition: all 300ms cubic-bezier(0.23, 1, 0.32, 1);
+                user-select: none;
+                -webkit-user-select: none;
+                touch-action: manipulation;
+                will-change: transform;
+                transform: ${barChartData.plot_key === index
+                  ? `translateY(-2px)`
+                  : `translateY(0)`};
+                :hover {
+                  color: #fff;
+                  background-color: #1a1a1a;
+                  box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+                  transform: translateY(-2px);
+                }
+                :active {
+                  box-shadow: none;
+                  transform: translateY(0);
+                }
+              `}
               key={category}
               onClick={(event) => {
                 setBarChartData(() => ({
@@ -1331,9 +1522,19 @@ export default function Home({
             </button>
           ))}
         </div>
-        <div className={styles.barChart}>
+        <div
+          css={css`
+            margin: 0 0 20px 0;
+            width: min(800px, 95%);
+          `}
+        >
           <figure>
-            <p className={styles.description}>
+            <p
+              css={css`
+                margin: 0;
+                font-size: min(6vw, 30px);
+              `}
+            >
               {capitalizeFirstLetter(summaryCategories[barChartData.plot_key])}{" "}
               Summary
             </p>
@@ -1409,20 +1610,56 @@ export default function Home({
             </svg>
           </figure>
         </div>
-        <br></br>
-        <br></br>
-        <br></br>
-        <br></br>
 
-        <div className={styles.box}>
+        <div>
           <div>
             {summaryCategories.map((category, index) => (
               <button
-                className={
-                  summaryCategoriesTable.plot_key === index
-                    ? styles.buttonDarkSelected
-                    : styles.buttonDark
-                }
+                css={css`
+                  appearance: none;
+                  background-color: ${summaryCategoriesTable.plot_key === index
+                    ? `#1a1a1a`
+                    : `transparent`};
+                  border: 2px solid #1a1a1a;
+                  border-radius: 15px;
+                  box-sizing: border-box;
+                  color: ${summaryCategoriesTable.plot_key === index
+                    ? `#fff`
+                    : `#3b3b3b`};
+                  cursor: pointer;
+                  display: inline-block;
+                  font-family: Roobert, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Helvetica, Arial, sans-serif,
+                    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+                  font-size: min(2.3vw, 16px);
+                  font-weight: 600;
+                  line-height: normal;
+                  margin: 0;
+                  min-height: min(6vw, 30px);
+                  min-width: 0;
+                  outline: none;
+                  padding: min(1vw, 10px);
+                  text-align: center;
+                  text-decoration: none;
+                  transition: all 300ms cubic-bezier(0.23, 1, 0.32, 1);
+                  user-select: none;
+                  -webkit-user-select: none;
+                  touch-action: manipulation;
+                  will-change: transform;
+                  transform: ${summaryCategoriesTable.plot_key === index
+                    ? `translateY(-2px)`
+                    : `translateY(0)`};
+                  :hover {
+                    color: #fff;
+                    background-color: #1a1a1a;
+                    box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+                    transform: translateY(-2px);
+                  }
+                  :active {
+                    box-shadow: none;
+                    transform: translateY(0);
+                  }
+                `}
                 key={category}
                 onClick={(event) => {
                   setSummaryCategoriesTable(() => ({
@@ -1437,11 +1674,51 @@ export default function Home({
           <div>
             {allFitnessDisciplines[0].scaleFactor.map((scaleFactor, index) => (
               <button
-                className={
-                  totalScaleFactor.plot_key === index
-                    ? styles.buttonDarkSelected
-                    : styles.buttonDark
-                }
+                css={css`
+                  appearance: none;
+                  background-color: ${totalScaleFactor.plot_key === index
+                    ? `#1a1a1a`
+                    : `transparent`};
+                  border: 2px solid #1a1a1a;
+                  border-radius: 15px;
+                  box-sizing: border-box;
+                  color: ${totalScaleFactor.plot_key === index
+                    ? `#fff`
+                    : `#3b3b3b`};
+                  cursor: pointer;
+                  display: inline-block;
+                  font-family: Roobert, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Helvetica, Arial, sans-serif,
+                    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+                  font-size: min(2.3vw, 16px);
+                  font-weight: 600;
+                  line-height: normal;
+                  margin: 0;
+                  min-height: min(6vw, 30px);
+                  min-width: 0;
+                  outline: none;
+                  padding: min(1vw, 10px);
+                  text-align: center;
+                  text-decoration: none;
+                  transition: all 300ms cubic-bezier(0.23, 1, 0.32, 1);
+                  user-select: none;
+                  -webkit-user-select: none;
+                  touch-action: manipulation;
+                  will-change: transform;
+                  transform: ${totalScaleFactor.plot_key === index
+                    ? `translateY(-2px)`
+                    : `translateY(0)`};
+                  :hover {
+                    color: #fff;
+                    background-color: #1a1a1a;
+                    box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+                    transform: translateY(-2px);
+                  }
+                  :active {
+                    box-shadow: none;
+                    transform: translateY(0);
+                  }
+                `}
                 key={index}
                 onClick={(event) => {
                   setTotalScaleFactor(() => ({
@@ -1453,9 +1730,34 @@ export default function Home({
               </button>
             ))}
           </div>
-          <div className={styles.grid}>
-            <table className={styles.card}>
-              <caption>
+          <div>
+            <table
+              css={css`
+                font-size: min(16px, 2.3vw);
+                border: solid;
+                border-radius: 15px;
+                border-width: 2px;
+                padding: 2px;
+                width: min(90%, 600px);
+                margin: 10px auto;
+                overflow: auto;
+                & > :is(thead, tbody) tr:nth-of-type(2n) {
+                  background-color: rgba(0, 0, 0, 0.08);
+                }
+                & > thead tr th {
+                  padding: 5px;
+                }
+                & > tbody tr td {
+                  padding: 5px;
+                }
+              `}
+            >
+              <caption
+                css={css`
+                  font-size: min(16px, 2.3vw);
+                  margin: 10px;
+                `}
+              >
                 Total{" "}
                 {capitalizeFirstLetter(
                   summaryCategories[summaryCategoriesTable.plot_key]
@@ -1527,9 +1829,6 @@ export default function Home({
           </div>
         </div>
 
-        <br></br>
-        <br></br>
-
         {/* <div>
           <button
             className={
@@ -1560,7 +1859,7 @@ export default function Home({
             Total Output
           </button>
         </div>
-        <p className={styles.description}>
+        <p >
           {lineChartData.plot_key >= 1
             ? "Total Output Over Time"
             : "Total Minutes Over Time"}
@@ -1580,7 +1879,7 @@ export default function Home({
           </tbody>
         </table>
 
-        <div className={styles.lineGraph}>
+        <div >
           <figure
             onMouseMove={(event) => {
               const x = event.clientX;
@@ -1637,7 +1936,7 @@ export default function Home({
                 transform={`translate(${margin.left}, ${margin.top})`}
               />
             </svg>
-            <nav className={styles.nav}>
+            <nav >
               <svg
                 ref={navRef}
                 viewBox={`0 0 ${
@@ -1722,7 +2021,7 @@ export default function Home({
               </button>
             </nav>
           </figure>
-          <div className={styles.card2}>
+          <div >
             <label>
               Start Date:&nbsp;
               <input
@@ -1749,7 +2048,7 @@ export default function Home({
                 }}
               />
             </label>
-            <br></br>
+            
             <label>
               End Date:&nbsp;
               <input
@@ -1779,10 +2078,7 @@ export default function Home({
           </div>
         </div> */}
 
-        <br></br>
-        <br></br>
-
-        <div className={styles.box}>
+        <div>
           <p>
             Listing of all Activities (Since{" "}
             {new Date(dateRangeForChallenge.start * 1000).toLocaleString(
@@ -1799,11 +2095,51 @@ export default function Home({
           <div>
             {summariesRef.current.map((user, user_index) => (
               <button
-                className={
-                  activityListData.plot_key === user_index
-                    ? styles.buttonDarkSelected
-                    : styles.buttonDark
-                }
+                css={css`
+                  appearance: none;
+                  background-color: ${activityListData.plot_key === user_index
+                    ? `#1a1a1a`
+                    : `transparent`};
+                  border: 2px solid #1a1a1a;
+                  border-radius: 15px;
+                  box-sizing: border-box;
+                  color: ${activityListData.plot_key === user_index
+                    ? `#fff`
+                    : `#3b3b3b`};
+                  cursor: pointer;
+                  display: inline-block;
+                  font-family: Roobert, -apple-system, BlinkMacSystemFont,
+                    "Segoe UI", Helvetica, Arial, sans-serif,
+                    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+                  font-size: min(2.3vw, 16px);
+                  font-weight: 600;
+                  line-height: normal;
+                  margin: 0;
+                  min-height: min(6vw, 30px);
+                  min-width: 0;
+                  outline: none;
+                  padding: min(1vw, 10px);
+                  text-align: center;
+                  text-decoration: none;
+                  transition: all 300ms cubic-bezier(0.23, 1, 0.32, 1);
+                  user-select: none;
+                  -webkit-user-select: none;
+                  touch-action: manipulation;
+                  will-change: transform;
+                  transform: ${activityListData.plot_key === user_index
+                    ? `translateY(-2px)`
+                    : `translateY(0)`};
+                  :hover {
+                    color: #fff;
+                    background-color: #1a1a1a;
+                    box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+                    transform: translateY(-2px);
+                  }
+                  :active {
+                    box-shadow: none;
+                    transform: translateY(0);
+                  }
+                `}
                 key={user.username}
                 onClick={(event) => {
                   setActivityListData(() => ({
@@ -1815,8 +2151,27 @@ export default function Home({
               </button>
             ))}
           </div>
-          <div className={styles.grid2}>
-            <table className={styles.card2}>
+          <div>
+            <table
+              css={css`
+                font-size: min(16px, 2.3vw);
+                border: solid;
+                border-radius: 15px;
+                border-width: 2px;
+                padding: 10px;
+                width: min(90%, 600px);
+                margin: 20px auto;
+                & > :is(thead, tbody) tr:nth-of-type(2n) {
+                  background-color: rgba(0, 0, 0, 0.08);
+                }
+                & > thead tr th {
+                  padding: 5px;
+                }
+                & > tbody tr td {
+                  padding: 5px;
+                }
+              `}
+            >
               <thead>
                 <tr>
                   <th

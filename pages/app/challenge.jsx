@@ -1733,12 +1733,13 @@ export default function Home({
           <div>
             <table
               css={css`
+                display: block;
                 font-size: min(16px, 2.3vw);
                 border: solid;
                 border-radius: 15px;
                 border-width: 2px;
                 padding: 2px;
-                width: min(90%, 600px);
+                width: min(90vw, 600px);
                 margin: 10px auto;
                 overflow: auto;
                 & > :is(thead, tbody) tr:nth-of-type(2n) {
@@ -2154,13 +2155,15 @@ export default function Home({
           <div>
             <table
               css={css`
+                display: block;
                 font-size: min(16px, 2.3vw);
                 border: solid;
                 border-radius: 15px;
                 border-width: 2px;
-                padding: 10px;
-                width: min(90%, 600px);
-                margin: 20px auto;
+                padding: 2px;
+                width: min(90vw, 600px);
+                margin: 10px auto;
+                overflow: auto;
                 & > :is(thead, tbody) tr:nth-of-type(2n) {
                   background-color: rgba(0, 0, 0, 0.08);
                 }

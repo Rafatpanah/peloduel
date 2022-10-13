@@ -67,7 +67,7 @@ export default function Layout({ children }) {
       >
         {children}
       </main>
-      <footer
+      {/* <footer
         css={css`
           display: flex;
           align-content: center;
@@ -81,7 +81,7 @@ export default function Layout({ children }) {
         `}
       >
         &copy; 2022
-      </footer>
+      </footer> */}
     </>
   );
 }

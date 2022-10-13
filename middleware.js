@@ -2,35 +2,39 @@ import { NextResponse } from "next/server";
 import { verify } from "./components/util_ssr";
 
 export default async function middleware(req) {
-  let routeChanged = false;
+  const useMiddleWare = false;
 
-  const JWTsecret = process.env.SECRET;
+  if (useMiddleWare) {
+    let routeChanged = false;
 
-  const jwt = req.cookies.get("JWTCookie");
-  const url = req.nextUrl.clone();
+    const JWTsecret = process.env.SECRET;
 
-  if (req.url.includes("/app")) {
-    console.log("middleware request url", req.url);
+    const jwt = req.cookies.get("JWTCookie");
+    const url = req.nextUrl.clone();
 
-    // console.log("middleware JWT", jwt);
-    if (jwt === undefined) {
-      console.log("jwt not there");
-      url.pathname = "/login";
-      routeChanged = true;
-      console.log("middleware redirect to:", url);
-      return NextResponse.redirect(url);
-      // return NextResponse.rewrite(url);
-    }
+    if (req.url.includes("/app")) {
+      console.log("middleware request url", req.url);
 
-    try {
-      await verify({ token: jwt, secret: JWTsecret });
-      return NextResponse.next();
-    } catch (error) {
-      routeChanged = routeChanged;
-      url.pathname = "/login";
-      console.log("middleware redirect to:", url);
-      return NextResponse.redirect(url);
-      // return NextResponse.rewrite(url);
+      // console.log("middleware JWT", jwt);
+      if (jwt === undefined) {
+        console.log("jwt not there");
+        url.pathname = "/login";
+        routeChanged = true;
+        console.log("middleware redirect to:", url);
+        return NextResponse.redirect(url);
+        // return NextResponse.rewrite(url);
+      }
+
+      try {
+        await verify({ token: jwt, secret: JWTsecret });
+        return NextResponse.next();
+      } catch (error) {
+        routeChanged = routeChanged;
+        url.pathname = "/login";
+        console.log("middleware redirect to:", url);
+        return NextResponse.redirect(url);
+        // return NextResponse.rewrite(url);
+      }
     }
   }
 

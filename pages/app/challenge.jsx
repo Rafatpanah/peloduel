@@ -98,6 +98,15 @@ export async function getServerSideProps(context) {
     getUserData({ id: user_id }),
   ]);
 
+  const userWeightinKG = userInfo.map((user) => ({
+    weight:
+      user.weight === undefined
+        ? 0
+        : user.weight_unit === "imperial"
+        ? user.weight / 2.20462
+        : user.weight,
+  }));
+
   /*----- Creat Function to Get Workout Summary List -----*/
 
   async function getWorkoutList({
@@ -229,6 +238,7 @@ export async function getServerSideProps(context) {
     "minutes",
     "calories",
     "output",
+    "output/kg",
     "distance",
   ];
 
@@ -260,7 +270,7 @@ export async function getServerSideProps(context) {
   }));
 
   // report by discipline
-  const reportByFitnessDiscipline = summaries.map((user) =>
+  const reportByFitnessDiscipline = summaries.map((user, user_index) =>
     allFitnessDisciplines.reduce((userSummary, fitnessDiscipline) => {
       return (userSummary = [
         ...userSummary,
@@ -294,6 +304,19 @@ export async function getServerSideProps(context) {
                   )?.value ?? 0)
               : counter;
           }, 0),
+          "output/kg":
+            userWeightinKG[user_index].weight === 0
+              ? 0
+              : user.allWorkoutDetails.reduce((counter, singleWorkout) => {
+                  return singleWorkout.fitness_discipline ===
+                    fitnessDiscipline.name
+                    ? counter +
+                        (singleWorkout.summaries.find(
+                          (e) => e.display_name === "Total Output"
+                        )?.value ?? 0) /
+                          userWeightinKG[user_index].weight
+                    : counter;
+                }, 0),
           distance: user.allWorkoutDetails.reduce((counter, singleWorkout) => {
             return singleWorkout.fitness_discipline === fitnessDiscipline.name
               ? counter +
@@ -311,7 +334,7 @@ export async function getServerSideProps(context) {
   );
 
   // report totals with possible scale factors
-  const reportByTotal = reportByFitnessDiscipline.map((user) =>
+  const reportByTotal = reportByFitnessDiscipline.map((user, user_index) =>
     allFitnessDisciplines[0].scaleFactor.map((e, scale_factor_index) => ({
       display_name: "total " + (scale_factor_index + 1),
       count: user.reduce(
@@ -354,6 +377,39 @@ export async function getServerSideProps(context) {
           0
         )
       ),
+      "output/kg": Math.round(
+        user.reduce(
+          (count, fitnessDiscipline, fitnessDiscipline_index) =>
+            (count =
+              count +
+              fitnessDiscipline["output/kg"] *
+                allFitnessDisciplines[fitnessDiscipline_index].scaleFactor[
+                  scale_factor_index
+                ]),
+          0
+        )
+      ),
+      // "output/kg":
+      //   userInfo[user_index].weight === undefined
+      //     ? 0
+      //     : Math.round(
+      //         user.reduce(
+      //           (count, fitnessDiscipline, fitnessDiscipline_index) =>
+      //             (count =
+      //               userInfo[user_index].weight_unit === "imperial"
+      //                 ? count +
+      //                   (fitnessDiscipline.output *
+      //                     allFitnessDisciplines[fitnessDiscipline_index]
+      //                       .scaleFactor[scale_factor_index]) /
+      //                     (userInfo[user_index].weight / 2.20462)
+      //                 : count +
+      //                   (fitnessDiscipline.output *
+      //                     allFitnessDisciplines[fitnessDiscipline_index]
+      //                       .scaleFactor[scale_factor_index]) /
+      //                     userInfo[user_index].weight),
+      //           0
+      //         )
+      //       ),
       distance: Math.round(
         user.reduce(
           (count, fitnessDiscipline, fitnessDiscipline_index) =>

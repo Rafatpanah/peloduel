@@ -32,6 +32,7 @@ export async function getServerSideProps(context) {
 
   const allData = {
     user_id,
+    session_id,
     dbFound,
   };
 
@@ -40,10 +41,10 @@ export async function getServerSideProps(context) {
   };
 }
 
-export default function HomeApp({ allData: { user_id, dbFound } }) {
+export default function HomeApp({ allData: { user_id, session_id, dbFound } }) {
   useEffect(() => {
     TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
-  });
+  }, []);
   const router = useRouter();
 
   // if we need to refresh serversideprops
@@ -56,11 +57,64 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
     end: null,
   }));
 
+  let dbVersion = 1;
+
+  const followingDB = useRef(null);
+  const followingAPI = useRef(null);
+
   const timeZoneOffsetSec = new Date().getTimezoneOffset() * 60 * 1;
   const timeZoneName = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  const getFollowing = async ({ session_id, user_id }) => {
+    const sendToAPI = { session_id, user_id };
+    const dataFromAPI = await fetch("/api/getFollowingByUserID", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(sendToAPI),
+    });
+    if (dataFromAPI.status >= 300) {
+      console.log("error");
+      return null;
+    } else {
+      const following = await dataFromAPI.json();
+      console.log("following", following);
+      writeFollowingToDB({ data: following });
+      return following;
+    }
+  };
+
+  const compareFollowing = async () => {
+    followingAPI.current = getFollowing({ session_id, user_id });
+  };
+
+  const getWorkoutData = async () => {
+    const sendToAPI = {
+      session_id,
+      following: { ...followingAPI.current, user_id },
+    };
+    const dataFromAPI = await fetch("/api/allWorkoutsByUserID", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(sendToAPI),
+    });
+    if (dataFromAPI.status >= 300) {
+      console.log("error");
+      return null;
+    } else {
+      const workoutData = await dataFromAPI.json();
+      console.log("workoutData", workoutData);
+      // writeWorkoutDataToDB({ data: workoutData });
+      return workoutData;
+    }
+  };
+
   function readFromDB() {
-    const request = indexedDB.open(`PeloDuel_${user_id}`, 1);
+    const request = indexedDB.open(`PeloDuel_${user_id}`);
+
     request.onerror = function (event) {
       console.error("An error occurred with IndexedDB");
       console.error(event);
@@ -68,15 +122,34 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
 
     request.onupgradeneeded = function () {
       const db = request.result;
-      const store = db.createObjectStore("dateRange", { keyPath: "key" });
+      // const dateRange = db.createObjectStore("dateRange", { keyPath: "key" });
+      const following = db.createObjectStore("following", { keyPath: "key" });
     };
+
     request.onsuccess = function () {
       // console.log("Database opened successfully");
       const db = request.result;
-      const transaction = db.transaction("dateRange", "readwrite");
-      const store = transaction.objectStore("dateRange");
 
-      const idQuery = store.get(1);
+      dbVersion = request.result.version;
+      if (!db.objectStoreNames.contains("following")) {
+        dbVersion++;
+        followingDB.current = null;
+      } else {
+        const followingQuery = db
+          .transaction("following", "readwrite")
+          .objectStore("following")
+          .getAll();
+
+        followingQuery.onsuccess = function () {
+          followingDB.current = followingQuery.result;
+          console.log("followingDB", followingDB.current);
+        };
+      }
+
+      const transaction = db.transaction("dateRange", "readwrite");
+      const dateRange = transaction.objectStore("dateRange");
+
+      const idQuery = dateRange.get(1);
       idQuery.onsuccess = function () {
         // console.log("idQuery", idQuery.result);
         setDateRange(() => ({
@@ -90,6 +163,87 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
       };
     };
   }
+
+  function writeFollowingToDB({ data }) {
+    const currDate = new Date().getTime();
+    console.log("currDate", currDate, "dbVersion", dbVersion);
+    const request = indexedDB.open(`PeloDuel_${user_id}`, dbVersion);
+
+    request.onerror = function (event) {
+      console.error("An error occurred with IndexedDB");
+      console.error(event);
+    };
+
+    request.onupgradeneeded = function () {
+      if (dbFound) {
+        const db = request.result;
+        dbVersion = request.newVersion;
+        // if (db.objectStoreNames.contains("dateRange")) {
+        //   db.deleteObjectStore("dateRange");
+        // }
+        // const store_dateRange = db.createObjectStore("dateRange", {
+        //   keyPath: "key",
+        // });
+        if (db.objectStoreNames.contains("following")) {
+          db.deleteObjectStore("following");
+        }
+        const store_following = db.createObjectStore("following", {
+          keyPath: "user_id",
+        });
+
+        // if (db.objectStoreNames.contains("asdf")) {
+        //   db.deleteObjectStore("asdf");
+        // }
+      }
+    };
+    request.onsuccess = function () {
+      const db = request.result;
+      const transaction = db.transaction("following", "readwrite");
+      const store_following = transaction.objectStore("following");
+
+      data.data.map((user, user_index) =>
+        store_following.put({
+          user_id: user.id,
+          selected: true,
+        })
+      );
+
+      transaction.oncomplete = function () {
+        db.close();
+      };
+    };
+  }
+  // function readFromDB2() {
+  //   const request = indexedDB.open(`PeloDuel_${user_id}`);
+  //   request.onerror = function (event) {
+  //     console.error("An error occurred with IndexedDB");
+  //     console.error(event);
+  //   };
+
+  //   request.onupgradeneeded = function () {
+  //     const db = request.result;
+  //     const store = db.createObjectStore("dateRange", { keyPath: "key" });
+  //   };
+  //   request.onsuccess = function () {
+  //     // console.log("Database opened successfully");
+  //     const db = request.result;
+  //     const transaction = db.transaction("dateRange", "readwrite");
+  //     const store = transaction.objectStore("dateRange");
+
+  //     const idQuery = store.get(1);
+  //     idQuery.onsuccess = function () {
+  //       // console.log("idQuery", idQuery.result);
+  //       setDateRange(() => ({
+  //         start: idQuery.result.start,
+  //         end: idQuery.result.end,
+  //       }));
+
+  //       transaction.oncomplete = function () {
+  //         db.close();
+  //       };
+  //     };
+  //   };
+  // }
 
   useEffect(() => {
     const indexedDB =
@@ -105,6 +259,9 @@ export default function HomeApp({ allData: { user_id, dbFound } }) {
 
     if (dbFound) {
       readFromDB();
+
+      // const following = getFollowing({ session_id, user_id });
+      compareFollowing();
     }
   }, []);
 

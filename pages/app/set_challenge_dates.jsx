@@ -109,7 +109,7 @@ export default function Home({ allData: { session_id, user_id, dbFound } }) {
   };
 
   function writeToDB() {
-    const request = indexedDB.open(`PeloDuel_${user_id}`, 1);
+    const request = indexedDB.open(`PeloDuel_${user_id}`);
     request.onerror = function (event) {
       console.error("An error occurred with IndexedDB");
       console.error(event);

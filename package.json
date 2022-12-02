@@ -12,6 +12,7 @@
   "dependencies": {
     "@emotion/css": "^11.10.0",
     "@emotion/react": "^11.10.4",
+    "@vercel/analytics": "^0.1.5",
     "d3": "^7.6.1",
     "dotenv": "^16.0.1",
     "jose": "^4.9.2",

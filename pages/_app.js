@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 import { useEffect } from "react";
 import NProgress from "nprogress";
 import Layout from "../components/layout";
+import { Analytics } from "@vercel/analytics/react";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -66,15 +67,21 @@ function MyApp({ Component, pageProps }) {
 
   if (router.pathname.includes("/app")) {
     return (
-      <Layout>
-        <Component {...{ ...pageProps, menus: menusLoggedIn }} />
-      </Layout>
+      <>
+        <Layout>
+          <Component {...{ ...pageProps, menus: menusLoggedIn }} />
+        </Layout>
+        <Analytics />
+      </>
     );
   } else {
     return (
-      <Layout>
-        <Component {...{ ...pageProps, menus }} />
-      </Layout>
+      <>
+        <Layout>
+          <Component {...{ ...pageProps, menus }} />
+        </Layout>
+        <Analytics />
+      </>
     );
   }
 }

@@ -13,9 +13,9 @@ export async function getServerSideProps(context) {
 
   const dateRangeForChallenge = {
     start: Math.floor(
-      new Date("2022-05-01T00:00:00.000-04:00").getTime() / 1000
+      new Date("2021-01-01T00:00:00.000-04:00").getTime() / 1000
     ),
-    end: Math.floor(new Date("2022-12-01T00:00:00.000-04:00").getTime() / 1000),
+    end: Math.floor(new Date().getTime() / 1000),
     curr: new Date().getTime() / 1000,
   };
 

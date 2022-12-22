@@ -270,10 +270,10 @@ export default function Home({
 
   // console.log("re-render");
   // console.log(
-  //   "workoutList",
-  //   workoutList,
-  //   "recentFollowingWorkouts",
-  //   recentFollowingWorkouts,
+  //   // "workoutList",
+  //   // workoutList,
+  //   // "recentFollowingWorkouts",
+  //   // recentFollowingWorkouts,
   //   "workoutListComb",
   //   workoutListComb
   // );
@@ -290,13 +290,13 @@ export default function Home({
     },
     {
       fitness_discipline: "running",
-      metrics: ["Pace", "Speed", "Elevation", "Heart Rate"],
+      metrics: ["Output", "Pace", "Incline", "Elevation", "Heart Rate"],
     },
     { fitness_discipline: "strength", metrics: ["Heart Rate"] },
     { fitness_discipline: "yoga", metrics: ["Heart Rate"] },
     {
       fitness_discipline: "walking",
-      metrics: ["Pace", "Speed", "Elevation", "Heart Rate"],
+      metrics: ["Output", "Pace", "Incline", "Elevation", "Heart Rate"],
     },
     { fitness_discipline: "stretching", metrics: ["Heart Rate"] },
     { fitness_discipline: "meditation", metrics: ["Heart Rate"] },
@@ -312,13 +312,25 @@ export default function Home({
     },
     {
       fitness_discipline: "running",
-      metrics: ["Distance", "Elevation", "Calories", "Total Calories"],
+      metrics: [
+        "Total Output",
+        "Distance",
+        "Elevation",
+        "Calories",
+        "Total Calories",
+      ],
     },
     { fitness_discipline: "strength", metrics: ["Calories", "Total Calories"] },
     { fitness_discipline: "yoga", metrics: ["Calories", "Total Calories"] },
     {
       fitness_discipline: "walking",
-      metrics: ["Distance", "Elevation", "Calories", "Total Calories"],
+      metrics: [
+        "Total Output",
+        "Distance",
+        "Elevation",
+        "Calories",
+        "Total Calories",
+      ],
     },
     {
       fitness_discipline: "stretching",

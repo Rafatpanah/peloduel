@@ -32,7 +32,7 @@ function MyApp({ Component, pageProps }) {
     { title: "Home", src: "home.png", path: "/" },
     { title: "Login", src: "User.png", path: "/login" },
     { title: "Dashboard", src: "User.png", path: "/app" },
-    // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
+    { title: "Calendar", src: "Calendar.png", path: "/app/calendar" },
     {
       title: "Personal Stats",
       src: "Search.png",
@@ -50,7 +50,7 @@ function MyApp({ Component, pageProps }) {
     { title: "Home", src: "home.png", path: "/" },
     { title: "Logout", src: "User.png", path: "/app" },
     { title: "Dashboard", src: "User.png", path: "/app" },
-    // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
+    { title: "Calendar", src: "Calendar.png", path: "/app/calendar" },
     {
       title: "Personal Stats",
       src: "Search.png",

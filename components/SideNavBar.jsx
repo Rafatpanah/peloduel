@@ -2,35 +2,6 @@ import Link from "next/link";
 import { css } from "@emotion/react";
 
 export default function SideNavBar({ menus, sideBarOpen, setSideBarOpen }) {
-  // const Menus = [
-  //   { title: "Dashboard", src: "Chart_fill", path: "/" },
-  //   { title: "Inbox", src: "Chat", path: "/" },
-  //   { title: "Accounts", src: "User", path: "/" },
-  //   { title: "Schedule ", src: "Calendar", path: "/" },
-  //   { title: "Search", src: "Search", path: "/" },
-  //   { title: "Analytics", src: "Chart", path: "/" },
-  //   { title: "Files ", src: "Folder", path: "/" },
-  //   { title: "Setting", src: "Setting", path: "/" },
-  // ];
-
-  // const menus = [
-  //   { title: "Home", src: "home.png", path: "/" },
-  //   { title: "App", src: "User.png", path: "/app" },
-  //   // { title: "Challenge ", src: "Calendar.png", path: "/app/challenge" },
-  //   {
-  //     title: "Personal Stats",
-  //     src: "Search.png",
-  //     path: "/app/personal_stats",
-  //   },
-  //   { title: "Comparison", src: "Chart.png", path: "/app/comparison_stats" },
-  //   {
-  //     title: "Future Features",
-  //     src: "under_construction.png",
-  //     path: "/current_work",
-  //   },
-  //   { title: "About Us", src: "about_us.png", path: "/about_us" },
-  // ];
-
   return (
     <>
       <nav

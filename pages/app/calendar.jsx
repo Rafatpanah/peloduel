@@ -314,6 +314,7 @@ export default function Home({
                 css={css`
                   list-style: none;
                   padding: 0;
+                  font-size: min(2.8vw, 16px);
                   color: ${indexToColor(index)};
                 `}
               >
@@ -323,7 +324,7 @@ export default function Home({
           </ul>
           <Calendar
             {...{
-              margin: { top: 30, right: 50, bottom: 30, left: 50 },
+              margin: { top: 30, right: 20, bottom: 30, left: 20 },
               totalWidth: 800,
               totalHeight: 180,
               data: calendarList,

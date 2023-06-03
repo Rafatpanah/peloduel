@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import * as d3 from "d3";
 import { indexToColor } from "./util";
 import { css } from "@emotion/react";
@@ -12,33 +12,33 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
   //   new Date().getTime() + 25 * 24 * 60 * 60 * 1000
   // );
 
+  const [viewDate, setViewDate] = useState(currentDate);
+
   const currentYear = currentDate.getFullYear();
   const currentMonth = currentDate.getMonth();
   const currentDay = currentDate.getDate();
 
-  // Calculate the Monday of the current week
-  const currentWeekday = currentDate.getDay();
-  const mondayOfCurrentWeek = new Date(
-    currentYear,
-    currentMonth,
-    currentDay + (1 - currentWeekday)
+  const viewYear = viewDate.getFullYear();
+  const viewMonth = viewDate.getMonth();
+  const viewDay = viewDate.getDate();
+
+  // Calculate the Monday of the view week
+  const viewWeekday = viewDate.getDay();
+  const mondayOfViewWeek = new Date(
+    viewYear,
+    viewMonth,
+    viewDay + (1 - viewWeekday)
   );
 
-  // Calculate the starting date 5 weeks prior to the Monday of the current week
+  // Calculate the starting date 5 weeks prior to the Monday of the view week
   const startDate =
-    currentWeekday === 0
-      ? new Date(mondayOfCurrentWeek.getTime() - 5 * 7 * 24 * 60 * 60 * 1000)
-      : new Date(mondayOfCurrentWeek.getTime() - 4 * 7 * 24 * 60 * 60 * 1000);
-
-  // const startDate = new Date(
-  //   currentYear,
-  //   currentMonth,
-  //   mondayOfCurrentWeek.getDate() - 35
-  // );
+    viewWeekday === 0
+      ? new Date(mondayOfViewWeek.getTime() - 5 * 7 * 24 * 60 * 60 * 1000)
+      : new Date(mondayOfViewWeek.getTime() - 4 * 7 * 24 * 60 * 60 * 1000);
 
   // Calculate the ending date 6 days from the current date
-  const dateOffset = currentWeekday === 0 ? 1 : 8 + (0 - currentWeekday);
-  const endDate = new Date(currentYear, currentMonth, currentDay + dateOffset);
+  const dateOffset = viewWeekday === 0 ? 1 : 8 + (0 - viewWeekday);
+  const endDate = new Date(viewYear, viewMonth, viewDay + dateOffset);
 
   // Create an array with the dates for the calendar
   const dates = d3.timeDays(startDate, endDate);
@@ -54,43 +54,37 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
   // Define the day labels
   const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-  const fillColor = (date, currentDate) => {
+  const fillColor = (date, currDate) => {
     const day = date.getDate();
     const month = date.getMonth();
     const year = date.getFullYear();
 
-    const currentDay = currentDate.getDate();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
+    const currDay = currDate.getDate();
+    const currMonth = currDate.getMonth();
+    const currYear = currDate.getFullYear();
 
-    if (month === currentMonth && day === currentDay) {
+    if (month === currMonth && day === currDay) {
       return "blue"; // Highlight today's date in blue
-    } else if (
-      year < currentYear ||
-      (year === currentYear && month < currentMonth)
-    ) {
+    } else if (year < currYear || (year === currYear && month < currMonth)) {
       return "lightgray"; // Dates from previous month
-    } else if (
-      year > currentYear ||
-      (year === currentYear && month > currentMonth)
-    ) {
+    } else if (year > currYear || (year === currYear && month > currMonth)) {
       return "lightgray"; // Dates from next month
     } else {
       return "white"; // Dates from current month
     }
   };
 
-  const activeDayFillColor = (activeMonthsList, userNumber, currentDate) => {
-    const currentDay = currentDate.getDate();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
+  const activeDayFillColor = (activeMonthsList, userNumber, currDate) => {
+    const currDay = currDate.getDate();
+    const currMonth = currDate.getMonth();
+    const currYear = currDate.getFullYear();
 
-    const test = activeMonthsList
-      .filter((activeMonth) => activeMonth.year === currentYear)
-      .filter((e) => e.month === currentMonth + 1);
+    const activeMonthsListFiltered = activeMonthsList
+      .filter((activeMonth) => activeMonth.year === currYear)
+      .filter((e) => e.month === currMonth + 1);
 
-    if (test.length > 0) {
-      if (test[0].active_days.includes(currentDay)) {
+    if (activeMonthsListFiltered.length > 0) {
+      if (activeMonthsListFiltered[0].active_days.includes(currDay)) {
         return indexToColor(userNumber);
       }
     }
@@ -101,9 +95,94 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
     <div
       css={css`
         margin: 0 auto;
-        width: min(1000px, 90%);
+        width: min(800px, 90%);
       `}
     >
+      <div
+        css={css`
+          & > input {
+            appearance: none;
+            background-color: transparent;
+            border: 2px solid #1a1a1a;
+            border-radius: 10px;
+            box-sizing: border-box;
+            color: #3b3b3b;
+            cursor: pointer;
+            display: inline-block;
+            font-family: Roobert, -apple-system, BlinkMacSystemFont, "Segoe UI",
+              Helvetica, Arial, sans-serif, "Apple Color Emoji",
+              "Segoe UI Emoji", "Segoe UI Symbol";
+            font-size: min(2vw, 16px);
+            font-weight: 600;
+            line-height: normal;
+            margin: 5px;
+            min-height: min(6vw, 30px);
+            min-width: 0;
+            outline: none;
+            padding: min(1vw, 10px);
+            padding-left: min(3vw, 20px);
+            padding-right: min(3vw, 20px);
+            text-align: center;
+            text-decoration: none;
+            transition: all 300ms cubic-bezier(0.23, 1, 0.32, 1);
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            will-change: transform;
+            :hover {
+              color: #fff;
+              background-color: #1a1a1a;
+              box-shadow: rgba(0, 0, 0, 0.25) 0 8px 15px;
+              transform: translateY(-2px);
+            }
+            :active {
+              box-shadow: none;
+              transform: translateY(0);
+            }
+          }
+        `}
+      >
+        <input
+          type="button"
+          value="&#60;&#60;"
+          onClick={(event) => {
+            setViewDate(
+              new Date(viewDate.getTime() - 4 * 7 * 24 * 60 * 60 * 1000)
+            );
+          }}
+        ></input>
+        <input
+          type="button"
+          value="&#60;"
+          onClick={(event) => {
+            setViewDate(new Date(viewDate.getTime() - 7 * 24 * 60 * 60 * 1000));
+          }}
+        ></input>
+        <input
+          type="button"
+          value="Today"
+          onClick={(event) => {
+            setViewDate(currentDate);
+          }}
+        ></input>
+        <input
+          type="button"
+          value="&#62;"
+          onClick={(event) => {
+            setViewDate(new Date(viewDate.getTime() + 7 * 24 * 60 * 60 * 1000));
+          }}
+        ></input>
+        <input
+          type="button"
+          value="&#62;&#62;"
+          onClick={(event) => {
+            setViewDate(
+              new Date(viewDate.getTime() + 4 * 7 * 24 * 60 * 60 * 1000)
+            );
+          }}
+        ></input>
+      </div>
+
       <svg
         ref={svgRef}
         viewBox={`0 0 ${width + margin.left + margin.right} ${
@@ -147,6 +226,24 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
                   fillOpacity: "0.25",
                 }}
               ></rect>
+            ))
+          }
+          {
+            // date month above numbers
+            dates.map((date, dateIndex) => (
+              <text
+                key={dateIndex}
+                x={(dateIndex % 7) * cellSize + cellSize / 2}
+                y={Math.floor(dateIndex / 7) * cellSize + cellSize / 4}
+                textAnchor="middle"
+                alignmentBaseline="middle"
+                style={{
+                  fontSize: 8,
+                  fill: "black",
+                }}
+              >
+                {date.toLocaleDateString(undefined, { month: "short" })}
+              </text>
             ))
           }
           {

@@ -283,7 +283,7 @@ export default function Home({
             font-size: min(5vw, 20px);
           `}
         >
-          Look at everyone's active days in one place!
+          Look at everyone&apos;s active days in one place!
         </p>
         <div
           css={css`

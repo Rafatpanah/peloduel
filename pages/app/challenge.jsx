@@ -806,7 +806,7 @@ export default function Home({
     plot_key: 0, // duration // totalOutput
   }));
   const [barChartData, setBarChartData] = useState(() => ({
-    plot_key: 3,
+    plot_key: 2,
   }));
   const [activityListData, setActivityListData] = useState(() => ({
     plot_key: 0,

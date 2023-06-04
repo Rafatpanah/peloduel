@@ -3,7 +3,13 @@ import * as d3 from "d3";
 import { indexToColor } from "./util";
 import { css } from "@emotion/react";
 
-export default function Calendar({ margin, totalWidth, totalHeight, data }) {
+export default function Calendar({
+  margin,
+  totalWidth,
+  totalHeight,
+  userOrder,
+  data,
+}) {
   const svgRef = useRef(null);
 
   // Get the current date
@@ -45,7 +51,7 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
 
   // Configure the dimensions of the calendar
   const cellSize = 60; // Adjust the cell size as needed
-  const cellMargin = 1;
+  const cellMargin = 2;
   const width = 7 * cellSize + margin.left + margin.right;
   const height = 6 * cellSize + margin.top + margin.bottom;
 
@@ -63,7 +69,7 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
     const currMonth = currDate.getMonth();
     const currYear = currDate.getFullYear();
 
-    if (month === currMonth && day === currDay) {
+    if (year === currYear && month === currMonth && day === currDay) {
       return "blue"; // Highlight today's date in blue
     } else if (year < currYear || (year === currYear && month < currMonth)) {
       return "lightgray"; // Dates from previous month
@@ -85,7 +91,7 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
 
     if (activeMonthsListFiltered.length > 0) {
       if (activeMonthsListFiltered[0].active_days.includes(currDay)) {
-        return indexToColor(userNumber);
+        return indexToColor(userOrder[userNumber]);
       }
     }
     return "none";
@@ -190,6 +196,11 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
         }`}
       >
         <g
+          css={css`
+            & > * {
+              transition: all 500ms cubic-bezier(0.23, 1, 0.32, 1);
+            }
+          `}
           transform={`translate(${margin.left + margin.right}, ${margin.top})`}
         >
           {
@@ -211,7 +222,7 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
             ))
           }
           {
-            // draw rectangles
+            // draw rectangles for the calendar
             dates.map((date, dateIndex) => (
               <rect
                 key={dateIndex}
@@ -273,10 +284,11 @@ export default function Calendar({ margin, totalWidth, totalHeight, data }) {
                   x={(dateIndex % 7) * cellSize + cellMargin}
                   y={
                     Math.floor(dateIndex / 7) * cellSize +
+                    cellMargin +
                     userIndex * (cellSize / numberOfUsers)
                   }
                   width={cellSize - cellMargin}
-                  height={cellSize / numberOfUsers}
+                  height={(cellSize - cellMargin) / numberOfUsers}
                   // rx="5"
                   // ry="5"
                   style={{

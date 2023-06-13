@@ -70,7 +70,8 @@ export default function Calendar({
     const currYear = currDate.getFullYear();
 
     if (year === currYear && month === currMonth && day === currDay) {
-      return "blue"; // Highlight today's date in blue
+      // return "blue"; // Highlight today's date in blue
+      return "white";
     } else if (year < currYear || (year === currYear && month < currMonth)) {
       return "lightgray"; // Dates from previous month
     } else if (year > currYear || (year === currYear && month > currMonth)) {
@@ -78,6 +79,22 @@ export default function Calendar({
     } else {
       return "white"; // Dates from current month
     }
+  };
+
+  const boarderColor = (date, currDate) => {
+    const day = date.getDate();
+    const month = date.getMonth();
+    const year = date.getFullYear();
+
+    const currDay = currDate.getDate();
+    const currMonth = currDate.getMonth();
+    const currYear = currDate.getFullYear();
+
+    if (year === currYear && month === currMonth && day === currDay) {
+      // return "blue"; // Highlight today's date in blue
+      return "black";
+    }
+    return "none";
   };
 
   const activeDayFillColor = (activeMonthsList, userNumber, currDate) => {
@@ -232,9 +249,12 @@ export default function Calendar({
                 height={cellSize - cellMargin}
                 // rx="5"
                 // ry="5"
+
                 style={{
                   fill: fillColor(date, currentDate),
                   fillOpacity: "0.25",
+                  strokeWidth: 1,
+                  stroke: boarderColor(date, currentDate),
                 }}
               ></rect>
             ))

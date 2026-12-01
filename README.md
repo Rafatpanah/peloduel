@@ -8,7 +8,9 @@ Use Node.js 20.9 or later. Install dependencies with `npm ci` and start the app 
 
 ## Peloton sign-in
 
-PeloDuel uses Peloton’s hosted sign-in and the OAuth authorization code flow with PKCE. Configure these server-side settings for your deployment.
+PeloDuel uses Peloton’s hosted sign-in and the OAuth authorization code flow with PKCE. If you do not have a client ID, ask Peloton Partnerships at `partnerships@onepeloton.com` whether they can register PeloDuel for member-authorized workout data. Include the callback URL for your deployment. [Peloton corporate contacts](https://www.onepeloton.com/company/contact)
+
+Once Peloton has registered the client, configure these server-side settings.
 
 | Variable | Value |
 | --- | --- |

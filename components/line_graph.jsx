@@ -27,7 +27,7 @@ export default function LineGraph({
   // console.log("lineLabel: ", lineLabel);
   // console.log("lineChartData: ", data);
 
-  const plotMultipleLines = data[0].length > 1;
+  const plotMultipleLines = Array.isArray(data[0]);
   // console.log("plotMultipleLines: ", plotMultipleLines);
 
   const [cursorLabel, setCursorLabel] = useState(() =>
@@ -35,7 +35,7 @@ export default function LineGraph({
       ? {
           x: 0,
           y: [...data.map(() => 0)],
-          yValue: [...data.map(() => 0)],
+          yValue: data.map(() => 0),
           xValue: 0,
         }
       : { x: 0, y: [0], yValue: [0], xValue: 0 }

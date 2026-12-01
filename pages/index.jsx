@@ -1,8 +1,6 @@
 import Link from "next/link";
 import Head from "next/head";
 import Image from "next/image";
-import { useEffect } from "react";
-import TagManager from "react-gtm-module";
 // import { css, cx } from "@emotion/css";
 import { css } from "@emotion/react";
 
@@ -13,9 +11,6 @@ export async function getServerSideProps(context) {
 }
 
 export default function Home(props) {
-  useEffect(() => {
-    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
-  });
   return (
     <div>
       <Head>
@@ -51,8 +46,7 @@ export default function Home(props) {
         >
           friendly<i>(ish)</i> Peloton competitions with your community
         </p>
-        <Link href="/login">
-          <a
+        <Link href="/login"
             css={css`
               color: blue;
               padding: 10px;
@@ -62,8 +56,7 @@ export default function Home(props) {
             `}
           >
             <b>Login To Compete with Your Community</b>
-          </a>
-        </Link>
+          </Link>
 
         <p
           css={css`
@@ -106,7 +99,7 @@ export default function Home(props) {
           src={"/img/challenge_summary.png"}
           alt={"challenge_summary"}
           width={1174 * 0.5}
-          height={1105 * 0.5}
+          height={553}
         />
 
         <p
@@ -123,7 +116,7 @@ export default function Home(props) {
         <Image
           src={"/img/comparison_example_crop.png"}
           alt={"comparison_example"}
-          width={1417 * 0.5}
+          width={709}
           height={878 * 0.5}
         />
       </main>

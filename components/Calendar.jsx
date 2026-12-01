@@ -1,50 +1,30 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import * as d3 from "d3";
 import { indexToColor } from "./util";
 import { css } from "@emotion/react";
+import { dateInput } from "../lib/challenge-dates";
+
+const subscribe = () => () => {};
+const localDay = () => dateInput(Date.now() / 1000);
 
 export default function Calendar({
   margin,
   totalWidth,
   totalHeight,
+  today,
   userOrder,
   data,
 }) {
   const svgRef = useRef(null);
 
-  // Get the current date
-  const currentDate = new Date();
-  // const currentDate = new Date(
-  //   new Date().getTime() + 25 * 24 * 60 * 60 * 1000
-  // );
+  const day = useSyncExternalStore(subscribe, localDay, () => today);
+  const currentDate = new Date(day + "T12:00:00");
+  const [selectedDate, setViewDate] = useState(null);
+  const viewDate = selectedDate ?? currentDate;
 
-  const [viewDate, setViewDate] = useState(currentDate);
-
-  const currentYear = currentDate.getFullYear();
-  const currentMonth = currentDate.getMonth();
-  const currentDay = currentDate.getDate();
-
-  const viewYear = viewDate.getFullYear();
-  const viewMonth = viewDate.getMonth();
-  const viewDay = viewDate.getDate();
-
-  // Calculate the Monday of the view week
-  const viewWeekday = viewDate.getDay();
-  const mondayOfViewWeek = new Date(
-    viewYear,
-    viewMonth,
-    viewDay + (1 - viewWeekday)
-  );
-
-  // Calculate the starting date 5 weeks prior to the Monday of the view week
-  const startDate =
-    viewWeekday === 0
-      ? new Date(mondayOfViewWeek.getTime() - 5 * 7 * 24 * 60 * 60 * 1000)
-      : new Date(mondayOfViewWeek.getTime() - 4 * 7 * 24 * 60 * 60 * 1000);
-
-  // Calculate the ending date 6 days from the current date
-  const dateOffset = viewWeekday === 0 ? 1 : 8 + (0 - viewWeekday);
-  const endDate = new Date(viewYear, viewMonth, viewDay + dateOffset);
+  const monday = d3.timeMonday.floor(viewDate);
+  const startDate = d3.timeMonday.offset(monday, -4);
+  const endDate = d3.timeMonday.offset(monday, 1);
 
   // Create an array with the dates for the calendar
   const dates = d3.timeDays(startDate, endDate);
@@ -170,7 +150,7 @@ export default function Calendar({
           value="&#60;&#60;"
           onClick={(event) => {
             setViewDate(
-              new Date(viewDate.getTime() - 4 * 7 * 24 * 60 * 60 * 1000)
+              d3.timeWeek.offset(viewDate, -4)
             );
           }}
         ></input>
@@ -178,21 +158,21 @@ export default function Calendar({
           type="button"
           value="&#60;"
           onClick={(event) => {
-            setViewDate(new Date(viewDate.getTime() - 7 * 24 * 60 * 60 * 1000));
+            setViewDate(d3.timeWeek.offset(viewDate, -1));
           }}
         ></input>
         <input
           type="button"
           value="Today"
           onClick={(event) => {
-            setViewDate(currentDate);
+            setViewDate(null);
           }}
         ></input>
         <input
           type="button"
           value="&#62;"
           onClick={(event) => {
-            setViewDate(new Date(viewDate.getTime() + 7 * 24 * 60 * 60 * 1000));
+            setViewDate(d3.timeWeek.offset(viewDate, 1));
           }}
         ></input>
         <input
@@ -200,7 +180,7 @@ export default function Calendar({
           value="&#62;&#62;"
           onClick={(event) => {
             setViewDate(
-              new Date(viewDate.getTime() + 4 * 7 * 24 * 60 * 60 * 1000)
+              d3.timeWeek.offset(viewDate, 4)
             );
           }}
         ></input>

@@ -1,7 +1,5 @@
-describe("Util Testing", () => {
-  it("should generate a RGB color for a string", () => {
-    expect(stringToColor("magicschoolbus")).toBe("rgb(125,125,125");
-  });
+import { stringToColor } from "../util";
 
-  it("should generate the same RGB color for a given string", () => {});
+test("assigns a stable graph color to a username", () => {
+  expect(stringToColor("magicschoolbus")).toBe("rgb(135,206,235)");
 });

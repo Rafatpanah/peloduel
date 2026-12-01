@@ -1,31 +1,26 @@
-import { sign } from "../../../components/util_ssr";
+import { allowMethod, readCookie, seal, SESSION } from "../../../lib/session";
 
-const JWTsecret = process.env.SECRET;
-
-export default async function handler(req, res) {
-  const { session_id, user_id, dbFound } = req.body;
-
-  if (session_id) {
-    // create JWT signed token
-    const JWTtoken = await sign({
-      payload: {
-        // exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 1, // 1 day
-        session_id,
-        user_id,
-        dbFound,
-      },
-      secret: JWTsecret,
-    });
-
-    res.setHeader(
-      "Set-Cookie",
-      `JWTCookie=${JWTtoken}; httpOnly=true; secure=${true}; sameSite=strict; max-age=${
-        60 * 60 * 24 * 1
-      }; path=/`
-    );
-
-    res.status(200).json({ error: false, message: "Success!" });
-  } else {
-    res.status(500).json({ error: true, message: "Invalid credentials!" });
-  }
+export default async function modifyJWT(req, res) {
+  if (!allowMethod(req, res, "POST")) return;
+  const session = await readCookie(req, SESSION);
+  if (!session)
+    return res
+      .status(401)
+      .json({ error: true, message: "Sign in to continue." });
+  const dbFound = req.body?.dbFound;
+  if (typeof dbFound !== "boolean")
+    return res
+      .status(400)
+      .json({ error: true, message: "Expected a boolean dbFound." });
+  const { accessToken, user_id, exp } = session;
+  const age = exp - Math.floor(Date.now() / 1000);
+  if (age <= 0)
+    return res
+      .status(401)
+      .json({ error: true, message: "Sign in to continue." });
+  res.setHeader(
+    "Set-Cookie",
+    await seal(SESSION, { accessToken, user_id, dbFound }, age),
+  );
+  return res.status(200).json({ error: false });
 }

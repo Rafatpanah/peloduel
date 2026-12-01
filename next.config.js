@@ -1,9 +1,11 @@
 /** @type {import('next').NextConfig} */
-const nextConfig = {
+module.exports = {
   reactStrictMode: true,
+  compiler: { emotion: true },
   images: {
-    domains: ["s3.amazonaws.com", "res.cloudinary.com"],
+    remotePatterns: [
+      { protocol: "https", hostname: "s3.amazonaws.com" },
+      { protocol: "https", hostname: "res.cloudinary.com" },
+    ],
   },
 };
-
-module.exports = nextConfig;

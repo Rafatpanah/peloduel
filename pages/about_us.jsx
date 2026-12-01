@@ -1,14 +1,8 @@
 import Head from "next/head";
-import Image from "next/image";
-import { useEffect } from "react";
-import TagManager from "react-gtm-module";
 // import { css, cx } from "@emotion/css";
 import { css } from "@emotion/react";
 
 export default function Home(props) {
-  useEffect(() => {
-    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
-  });
   return (
     <div>
       <Head>

@@ -1,23 +1,3 @@
-import crypto from "crypto";
-import { SignJWT, jwtVerify } from "jose";
-
-const verify = async ({ token, secret }) => {
-  const { payload } = await jwtVerify(token, new TextEncoder().encode(secret));
-  return payload;
-};
-
-const sign = async ({ payload, secret }) => {
-  const iat = Math.floor(Date.now() / 1000);
-  const exp = iat + 60 * 60 * 24; // one day
-
-  return new SignJWT({ ...payload })
-    .setProtectedHeader({ alg: "HS256", typ: "JWT" })
-    .setExpirationTime(exp)
-    .setIssuedAt(iat)
-    .setNotBefore(iat)
-    .sign(new TextEncoder().encode(secret));
-};
-
 const hashString = (string) => {
   //set variable hash as 0
   var hash = 0;
@@ -30,18 +10,6 @@ const hashString = (string) => {
   }
   return Math.abs(hash);
 };
-const hashString2 = (string) => {
-  //set variable hash as 0
-  var stringValue = 0;
-  // if the length of the string is 0, return 0
-  if (string.length == 0) return hash;
-  for (var i = 0; i < string.length; i++) {
-    var stringValue = stringValue + string.charCodeAt(i);
-  }
-  console.log(stringValue);
-  return stringValue;
-};
-
 const indexToColor = (index) => {
   const acceptableColors = [
     "rgb(230, 25, 75)",
@@ -224,41 +192,8 @@ const stringToColor = (string) => {
   return acceptableColors[hashString(string) % (acceptableColors.length - 1)];
 };
 
-const stringToColor2 = (string) => {
-  if (!string) {
-    string = "asdf";
-  }
-  const userHash = parseInt(
-    crypto.createHash("sha1").update(string).digest("hex").slice(0, 11),
-    16
-  ).toString();
-  const s = 255;
-  return (
-    "rgb(" +
-    (userHash.slice(0, 3) % s) +
-    "," +
-    (userHash.slice(4, 7) % s) +
-    "," +
-    (userHash.slice(8, 11) % s) +
-    ")"
-  );
-};
-
-function random_rgba() {
-  const o = Math.round,
-    r = Math.random,
-    s = 255;
-  return `rgba(${o(r() * s)},${o(r() * s)},${o(r() * s)},1)`;
-}
-function random_rgb() {
-  const o = Math.round,
-    r = Math.random,
-    s = 255;
-  return "rgb(" + o(r() * s) + "," + o(r() * s) + "," + o(r() * s) + ")";
-}
-
 const capitalizeFirstLetter = (string) => {
   return string[0].toUpperCase() + string.slice(1);
 };
 
-export { indexToColor, stringToColor, sign, verify, capitalizeFirstLetter };
+export { indexToColor, stringToColor, capitalizeFirstLetter };

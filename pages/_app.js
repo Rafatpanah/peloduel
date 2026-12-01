@@ -3,11 +3,16 @@ import "../styles/nprogress.css";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import NProgress from "nprogress";
+import TagManager from "react-gtm-module";
 import Layout from "../components/layout";
 import { Analytics } from "@vercel/analytics/react";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
+
+  useEffect(() => {
+    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
+  }, []);
 
   useEffect(() => {
     const handleStart = () => {
@@ -65,25 +70,19 @@ function MyApp({ Component, pageProps }) {
     { title: "About Us", src: "about_us.png", path: "/about_us" },
   ];
 
-  if (router.pathname.includes("/app")) {
-    return (
-      <>
-        <Layout>
-          <Component {...{ ...pageProps, menus: menusLoggedIn }} />
-        </Layout>
-        <Analytics />
-      </>
-    );
-  } else {
-    return (
-      <>
-        <Layout>
-          <Component {...{ ...pageProps, menus }} />
-        </Layout>
-        <Analytics />
-      </>
-    );
-  }
+  const pageMenus = router.pathname.startsWith("/app") ? menusLoggedIn : menus;
+  return (
+    <>
+      <Layout menus={pageMenus}>
+        {pageProps.serviceError ? (
+          <p role="alert">{pageProps.serviceError}</p>
+        ) : (
+          <Component {...pageProps} />
+        )}
+      </Layout>
+      <Analytics />
+    </>
+  );
 }
 
 export default MyApp;

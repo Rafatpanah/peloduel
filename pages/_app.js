@@ -9,10 +9,13 @@ import { Analytics } from "@vercel/analytics/react";
 
 function MyApp({ Component, pageProps }) {
   const router = useRouter();
+  const tokenEntry = router.pathname === "/connect";
 
   useEffect(() => {
-    TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
-  }, []);
+    if (!tokenEntry) {
+      TagManager.initialize({ gtmId: "G-34H1NN0W0K" });
+    }
+  }, [tokenEntry]);
 
   useEffect(() => {
     const handleStart = () => {
@@ -80,7 +83,7 @@ function MyApp({ Component, pageProps }) {
           <Component {...pageProps} />
         )}
       </Layout>
-      <Analytics />
+      {!tokenEntry && <Analytics />}
     </>
   );
 }

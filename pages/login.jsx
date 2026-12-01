@@ -8,11 +8,15 @@ export async function getServerSideProps({ req, res, query }) {
   if (await readCookie(req, SESSION))
     return { redirect: { destination: "/app", permanent: false } };
   return {
-    props: { configured: oauthConfigured(), failed: Boolean(query.error) },
+    props: {
+      configured: oauthConfigured(),
+      tokenEnabled: Boolean(process.env.SECRET),
+      failed: Boolean(query.error),
+    },
   };
 }
 
-export default function Login({ configured, failed }) {
+export default function Login({ configured, tokenEnabled, failed }) {
   return (
     <section
       css={css`
@@ -43,10 +47,15 @@ export default function Login({ configured, failed }) {
             Continue with Peloton
           </button>
         </form>
-      ) : (
+      ) : !tokenEnabled && (
         <p role="status">
           Peloton sign-in has not been configured for this installation.
         </p>
+      )}
+      {tokenEnabled && (
+        <form action="/connect" method="get">
+          <button type="submit">Connect with an access token</button>
+        </form>
       )}
     </section>
   );
